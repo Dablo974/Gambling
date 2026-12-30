@@ -1,0 +1,84 @@
+{
+  "version": "0.1",
+  "limit": 1000000000000,
+  "balance": 50000,
+  "starter": ["lune", "iris", "nora"],
+  "slots": 3,
+  "upgrades": [
+    { "copies": 1, "cost": 20000 },
+    { "copies": 2, "cost": 50000 },
+    { "copies": 3, "cost": 150000 },
+    { "copies": 4, "cost": 500000 }
+  ],
+  "games": ["J01", "J02", "J03", "J04"],
+  "starterBets": [1000, 2500, 5000],
+  "characters": [
+    {
+      "id": "lune",
+      "rarity": "common",
+      "levels": [
+        { "income": 10000, "capacity": 20000, "intervalMs": 21600000 },
+        { "income": 12500, "capacity": 25000, "intervalMs": 21600000 },
+        { "income": 15000, "capacity": 30000, "intervalMs": 21600000 },
+        { "income": 17500, "capacity": 35000, "intervalMs": 21600000 },
+        { "income": 20000, "capacity": 40000, "intervalMs": 21600000 }
+      ]
+    },
+    {
+      "id": "iris",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["G01"] },
+        { "modifiers": ["G01"] },
+        { "modifiers": ["G01"] },
+        { "modifiers": ["G01"] },
+        { "modifiers": ["G01"] }
+      ]
+    },
+    {
+      "id": "nora",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["G02"] },
+        { "modifiers": ["G02"] },
+        { "modifiers": ["G02"] },
+        { "modifiers": ["G02"] },
+        { "modifiers": ["G02"] }
+      ]
+    },
+    {
+      "id": "jade",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["D01"] },
+        { "modifiers": ["D01"] },
+        { "modifiers": ["D01"] },
+        { "modifiers": ["D01"] },
+        { "modifiers": ["D01"] }
+      ]
+    },
+    {
+      "id": "mira",
+      "rarity": "legendary",
+      "levels": [
+        { "bets": [1000, 2500, 5000] },
+        { "bets": [2500, 5000, 10000] },
+        { "bets": [5000, 10000, 25000] },
+        { "bets": [10000, 25000, 50000] },
+        { "bets": [25000, 50000, 100000] }
+      ],
+      "gameId": "J04"
+    }
+  ],
+  "banner": {
+    "price": 10000,
+    "weights": { "common": 5500, "rare": 3000, "epic": 1200, "legendary": 300 },
+    "pool": [
+      { "id": "lune", "weight": 1 },
+      { "id": "iris", "weight": 1 },
+      { "id": "nora", "weight": 1 },
+      { "id": "jade", "weight": 1 },
+      { "id": "mira", "weight": 1 }
+    ]
+  }
+}
