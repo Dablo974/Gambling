@@ -68,6 +68,226 @@
         { "bets": [25000, 50000, 100000] }
       ],
       "gameId": "J04"
+    },
+    {
+      "id": "elia",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["D02"] },
+        { "modifiers": ["D02"] },
+        { "modifiers": ["D02"] },
+        { "modifiers": ["D02"] },
+        { "modifiers": ["D02"] }
+      ]
+    },
+    {
+      "id": "vera",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["D03"] },
+        { "modifiers": ["D03"] },
+        { "modifiers": ["D03"] },
+        { "modifiers": ["D03"] },
+        { "modifiers": ["D03"] }
+      ]
+    },
+    {
+      "id": "lys",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["D04"] },
+        { "modifiers": ["D04"] },
+        { "modifiers": ["D04"] },
+        { "modifiers": ["D04"] },
+        { "modifiers": ["D04"] }
+      ]
+    },
+    {
+      "id": "anya",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["G03"] },
+        { "modifiers": ["G03"] },
+        { "modifiers": ["G03"] },
+        { "modifiers": ["G03"] },
+        { "modifiers": ["G03"] }
+      ]
+    },
+    {
+      "id": "alba",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["G04"] },
+        { "modifiers": ["G04"] },
+        { "modifiers": ["G04"] },
+        { "modifiers": ["G04"] },
+        { "modifiers": ["G04"] }
+      ]
+    },
+    {
+      "id": "cleo",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["G05"] },
+        { "modifiers": ["G05"] },
+        { "modifiers": ["G05"] },
+        { "modifiers": ["G05"] },
+        { "modifiers": ["G05"] }
+      ]
+    },
+    {
+      "id": "stella",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["C01"] },
+        { "modifiers": ["C01"] },
+        { "modifiers": ["C01"] },
+        { "modifiers": ["C01"] },
+        { "modifiers": ["C01"] }
+      ]
+    },
+    {
+      "id": "pia",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["C02"] },
+        { "modifiers": ["C02"] },
+        { "modifiers": ["C02"] },
+        { "modifiers": ["C02"] },
+        { "modifiers": ["C02"] }
+      ]
+    },
+    {
+      "id": "flora",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["C03"] },
+        { "modifiers": ["C03"] },
+        { "modifiers": ["C03"] },
+        { "modifiers": ["C03"] },
+        { "modifiers": ["C03"] }
+      ]
+    },
+    {
+      "id": "yuna",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["C04"] },
+        { "modifiers": ["C04"] },
+        { "modifiers": ["C04"] },
+        { "modifiers": ["C04"] },
+        { "modifiers": ["C04"] }
+      ]
+    },
+    {
+      "id": "sora",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["K01"] },
+        { "modifiers": ["K01"] },
+        { "modifiers": ["K01"] },
+        { "modifiers": ["K01"] },
+        { "modifiers": ["K01"] }
+      ]
+    },
+    {
+      "id": "thea",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["K02"] },
+        { "modifiers": ["K02"] },
+        { "modifiers": ["K02"] },
+        { "modifiers": ["K02"] },
+        { "modifiers": ["K02"] }
+      ]
+    },
+    {
+      "id": "luna",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["K03"] },
+        { "modifiers": ["K03"] },
+        { "modifiers": ["K03"] },
+        { "modifiers": ["K03"] },
+        { "modifiers": ["K03"] }
+      ]
+    },
+    {
+      "id": "selene",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["K04"] },
+        { "modifiers": ["K04"] },
+        { "modifiers": ["K04"] },
+        { "modifiers": ["K04"] },
+        { "modifiers": ["K04"] }
+      ]
+    },
+    {
+      "id": "naya",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["T01"] },
+        { "modifiers": ["T01"] },
+        { "modifiers": ["T01"] },
+        { "modifiers": ["T01"] },
+        { "modifiers": ["T01"] }
+      ]
+    },
+    {
+      "id": "rhea",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["T02"] },
+        { "modifiers": ["T02"] },
+        { "modifiers": ["T02"] },
+        { "modifiers": ["T02"] },
+        { "modifiers": ["T02"] }
+      ]
+    },
+    {
+      "id": "estelle",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["T03"] },
+        { "modifiers": ["T03"] },
+        { "modifiers": ["T03"] },
+        { "modifiers": ["T03"] },
+        { "modifiers": ["T03"] }
+      ]
+    },
+    {
+      "id": "mina",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["T04"] },
+        { "modifiers": ["T04"] },
+        { "modifiers": ["T04"] },
+        { "modifiers": ["T04"] },
+        { "modifiers": ["T04"] }
+      ]
+    },
+    {
+      "id": "mae",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["T05"] },
+        { "modifiers": ["T05"] },
+        { "modifiers": ["T05"] },
+        { "modifiers": ["T05"] },
+        { "modifiers": ["T05"] }
+      ]
+    },
+    {
+      "id": "eve",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["T06"] },
+        { "modifiers": ["T06"] },
+        { "modifiers": ["T06"] },
+        { "modifiers": ["T06"] },
+        { "modifiers": ["T06"] }
+      ]
     }
   ],
   "banner": {
@@ -78,7 +298,27 @@
       { "id": "iris", "weight": 1 },
       { "id": "nora", "weight": 1 },
       { "id": "jade", "weight": 1 },
-      { "id": "mira", "weight": 1 }
+      { "id": "mira", "weight": 1 },
+      { "id": "elia", "weight": 1 },
+      { "id": "vera", "weight": 1 },
+      { "id": "lys", "weight": 1 },
+      { "id": "anya", "weight": 1 },
+      { "id": "alba", "weight": 1 },
+      { "id": "cleo", "weight": 1 },
+      { "id": "stella", "weight": 1 },
+      { "id": "pia", "weight": 1 },
+      { "id": "flora", "weight": 1 },
+      { "id": "yuna", "weight": 1 },
+      { "id": "sora", "weight": 1 },
+      { "id": "thea", "weight": 1 },
+      { "id": "luna", "weight": 1 },
+      { "id": "selene", "weight": 1 },
+      { "id": "naya", "weight": 1 },
+      { "id": "rhea", "weight": 1 },
+      { "id": "estelle", "weight": 1 },
+      { "id": "mina", "weight": 1 },
+      { "id": "mae", "weight": 1 },
+      { "id": "eve", "weight": 1 }
     ]
   }
 }

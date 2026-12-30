@@ -25,6 +25,20 @@ export const duelRules = z
   })
   .parse(rules);
 const phaseById = {
+  C01: "reroll",
+  C02: "reward",
+  C03: "reward",
+  C04: "transform",
+  K01: "reveal",
+  K02: "reveal",
+  K03: "transform",
+  K04: "transform",
+  T01: "transform",
+  T02: "transform",
+  T03: "score",
+  T04: "score",
+  T05: "score",
+  T06: "score",
   D01: "transform",
   D02: "reroll",
   D03: "transform",
@@ -43,6 +57,18 @@ function phaseByIdKeys() {
 }
 export type DuelEffect = keyof typeof phaseById;
 export const games = {
+  J02: {
+    tags: ["COIN", "PREDICTION", "REWARD"],
+    capabilities: ["COIN_SIDE", "PAYOUT"],
+  },
+  J03: {
+    tags: ["CARDS", "CHOICE", "REVEAL", "DUEL", "REWARD"],
+    capabilities: ["CARD_RANK", "TWO_OPTIONS", "DUEL_RESULT", "PAYOUT"],
+  },
+  J04: {
+    tags: ["DICE", "DICE_COMBINATION", "SCORE", "REWARD"],
+    capabilities: ["PLAYER_DICE", "THREE_DICE", "NUMERIC_SCORE", "PAYOUT"],
+  },
   J01: {
     tags: ["DICE", "DUEL", "REWARD"],
     capabilities: ["PLAYER_DICE", "OPPONENT_DIE", "DUEL_RESULT", "PAYOUT"],
@@ -50,6 +76,20 @@ export const games = {
   },
 };
 const requirement: Record<DuelEffect, [string, string]> = {
+  C01: ["COIN", "COIN_SIDE"],
+  C02: ["COIN", "COIN_SIDE"],
+  C03: ["COIN", "COIN_SIDE"],
+  C04: ["COIN", "COIN_SIDE"],
+  K01: ["CARDS", "TWO_OPTIONS"],
+  K02: ["CARDS", "TWO_OPTIONS"],
+  K03: ["CARDS", "CARD_RANK"],
+  K04: ["CARDS", "TWO_OPTIONS"],
+  T01: ["DICE", "PLAYER_DICE"],
+  T02: ["DICE_COMBINATION", "THREE_DICE"],
+  T03: ["DICE_COMBINATION", "NUMERIC_SCORE"],
+  T04: ["DICE_COMBINATION", "NUMERIC_SCORE"],
+  T05: ["DICE", "NUMERIC_SCORE"],
+  T06: ["DICE", "NUMERIC_SCORE"],
   D01: ["DICE", "PLAYER_DICE"],
   D02: ["DICE", "PLAYER_DICE"],
   D03: ["DUEL", "OPPONENT_DIE"],
@@ -87,7 +127,14 @@ export const duelResult = z.strictObject({
           slot: z.int().min(1).max(3),
           index: z.int().min(0).max(8),
           id: effectSchema,
-          phase: z.enum(["reroll", "transform", "evaluation", "reward"]),
+          phase: z.enum([
+            "reveal",
+            "score",
+            "reroll",
+            "transform",
+            "evaluation",
+            "reward",
+          ]),
           status: z.enum(["applied", "failed", "ineligible"]),
           before: z.string().max(64),
           after: z.string().max(64),
@@ -99,7 +146,7 @@ export const duelResult = z.strictObject({
 type Phase = (typeof phaseById)[DuelEffect];
 type Outcome = "win" | "loss" | "draw";
 type Status = "ineligible" | "failed" | "applied";
-type Attempt = {
+export type Attempt = {
   slot: number;
   index: number;
   id: DuelEffect;
@@ -117,6 +164,92 @@ function decimal(value: bigint, places: number) {
     "",
   );
 }
+import { J02 as extra, J04 } from "../data/games.json";
+const extraTriple = J04.T01;
+export type Slots = readonly (readonly DuelEffect[])[];
+export function runPhase(
+  slots: Slots,
+  attempts: Attempt[],
+  phase: Phase,
+  snapshot: () => string,
+  apply: (id: DuelEffect) => Status,
+) {
+  slots.forEach((effects, slot) =>
+    effects.forEach((id, index) => {
+      if (phaseById[id] !== phase) return;
+      const before = snapshot(),
+        status = apply(id);
+      attempts.push({
+        slot: slot + 1,
+        index,
+        id,
+        phase,
+        status,
+        before,
+        after: snapshot(),
+      });
+    }),
+  );
+}
+export function reward(
+  base: number,
+  changes: number,
+  slots: Slots,
+  attempts: Attempt[],
+  rng: Pick<Rng, "chance">,
+  prediction?: string,
+  correct = false,
+) {
+  const r = duelRules;
+  let value = 0n,
+    places = 4;
+  function proportional(rate: number) {
+    const unit = 10n ** BigInt(places);
+    const gap = value > unit ? value - unit : unit - value;
+    value = value * 10000n + gap * BigInt(rate);
+    places += 4;
+  }
+  function apply(id: DuelEffect): Status {
+    const unit = 10n ** BigInt(places);
+    switch (id) {
+      case "C02":
+      case "C03":
+        if (prediction !== (id === "C02" ? "pile" : "face") || !correct)
+          return "ineligible";
+        value += (unit * BigInt(extra[id])) / 10000n;
+        break;
+      case "G01":
+        if (value >= unit) return "ineligible";
+        proportional(r.G01.refund);
+        break;
+      case "G02":
+        if (value <= unit) return "ineligible";
+        proportional(r.G02.bonus);
+        break;
+      case "G03":
+        if (value !== 0n) return "ineligible";
+        if (!rng.chance(r.G03.chance)) return "failed";
+        value = unit;
+        break;
+      case "G04":
+        if (value !== unit) return "ineligible";
+        if (!rng.chance(r.G04.chance)) return "failed";
+        value = (unit * BigInt(r.G04.returnBps)) / 10000n;
+        break;
+      case "G05":
+        if (changes < r.G05.changes) return "ineligible";
+        value += (unit * BigInt(r.G05.extra)) / 10000n;
+        break;
+      default:
+        throw Error("Phase incorrecte");
+    }
+    return "applied";
+  }
+
+  value = BigInt(base);
+  runPhase(slots, attempts, "reward", () => decimal(value, places), apply);
+  return decimal(value, places);
+}
 export function resolveDuel(
   rng: Pick<Rng, "nextInt" | "chance">,
   slots: readonly (readonly DuelEffect[])[],
@@ -130,17 +263,16 @@ export function resolveDuel(
   const initial = { player, host };
   const attempts: Attempt[] = [];
   let outcome: Outcome = "draw";
-  let value = 0n,
-    places = 4;
-  function proportional(rate: number) {
-    const unit = 10n ** BigInt(places);
-    const gap = value > unit ? value - unit : unit - value;
-    value = value * 10000n + gap * BigInt(rate);
-    places += 4;
-  }
   function apply(id: DuelEffect): Status {
-    const unit = 10n ** BigInt(places);
     switch (id) {
+      case "T01":
+        if (player > extraTriple.max) return "ineligible";
+        if (!rng.chance(extraTriple.chance)) return "failed";
+        if (player < 6) {
+          player++;
+          changes++;
+        }
+        break;
       case "D02": {
         if (player > r.D02.maximum) return "ineligible";
         if (!rng.chance(r.D02.chance)) return "failed";
@@ -165,67 +297,36 @@ export function resolveDuel(
         if (!rng.chance(r.D04.chance)) return "failed";
         outcome = "win";
         break;
-      case "G01":
-        if (value >= unit) return "ineligible";
-        proportional(r.G01.refund);
-        break;
-      case "G02":
-        if (value <= unit) return "ineligible";
-        proportional(r.G02.bonus);
-        break;
-      case "G03":
-        if (value !== 0n) return "ineligible";
-        if (!rng.chance(r.G03.chance)) return "failed";
-        value = unit;
-        break;
-      case "G04":
-        if (value !== unit) return "ineligible";
-        if (!rng.chance(r.G04.chance)) return "failed";
-        value = (unit * BigInt(r.G04.returnBps)) / 10000n;
-        break;
-      case "G05":
-        if (changes < r.G05.changes) return "ineligible";
-        value += (unit * BigInt(r.G05.extra)) / 10000n;
-        break;
+      default:
+        throw Error("Effet incompatible");
     }
     return "applied";
   }
-  function phase(name: Phase) {
-    const snapshot = () =>
-      name === "reward"
-        ? decimal(value, places)
-        : name === "evaluation"
-          ? outcome
-          : player + " / " + host;
-    slots.forEach((effects, slot) =>
-      effects.forEach((id, index) => {
-        if (phaseById[id] !== name) return;
-        const before = snapshot();
-        const status = apply(id);
-        attempts.push({
-          slot: slot + 1,
-          index,
-          id,
-          phase: name,
-          status,
-          before,
-          after: snapshot(),
-        });
-      }),
+  const phase = (name: Phase) =>
+    runPhase(
+      slots,
+      attempts,
+      name,
+      () => (name === "evaluation" ? outcome : player + " / " + host),
+      apply,
     );
-  }
   phase("reroll");
   phase("transform");
   outcome = player === host ? "draw" : player > host ? "win" : "loss";
   phase("evaluation");
-  value = BigInt(r.payoutBps[outcome]);
-  phase("reward");
+  const multiplier = reward(
+    r.payoutBps[outcome],
+    changes,
+    slots,
+    attempts,
+    rng,
+  );
   return {
     initial,
     player,
     host,
     outcome,
-    multiplier: decimal(value, places),
+    multiplier,
     attempts,
   };
 }

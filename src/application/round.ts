@@ -1,4 +1,15 @@
 import {
+  flip,
+  triple,
+  deal,
+  chooseCard,
+  side,
+  visibleCards,
+  type Side,
+} from "@/domain/tables";
+import { pendingSchema, type Pending, type Round } from "@/domain/model";
+export type Game = Round["gameId"];
+import {
   catalog,
   change,
   payout,
@@ -10,7 +21,8 @@ import { Random } from "@/domain/random";
 import fr from "@/data/fr.json";
 
 export type StartRound = {
-  gameId: "J01";
+  gameId: Game;
+  prediction?: Side;
   commandId: string;
   expectedRevision: number;
   wager: number;
@@ -18,12 +30,12 @@ export type StartRound = {
   practice: boolean;
 };
 export class RoundError extends Error {}
-export function supports(s: Save) {
+export function supports(s: Save, gameId: Game) {
   return catalog.characters.flatMap((c) => {
     const owned = s.owned[c.id];
     if (!owned || c.rarity === "common" || c.rarity === "legendary") return [];
     const effects = c.levels[owned.level - 1].modifiers.filter((id) =>
-      compatible(id),
+      compatible(id, games[gameId]),
     );
     return effects.length
       ? [
@@ -31,44 +43,65 @@ export function supports(s: Save) {
             id: c.id,
             name: fr[c.id as keyof typeof fr],
             effects,
+            inactive: c.levels[owned.level - 1].modifiers.filter(
+              (m) => !effects.includes(m),
+            ),
             level: owned.level,
           },
         ]
       : [];
   });
 }
-export function project(s: Save) {
+
+export function publicDeal(p: Pending) {
   return {
-    team: s.teams.J01 ?? [],
-    supports: supports(s),
-    last: s.recentResults.at(-1),
-    reduced: s.settings.reducedMotion,
-    bets: catalog.starterBets.map((wager) => ({
-      wager,
-      available: s.balance >= wager,
-    })),
+    status: "awaitingChoice" as const,
+    id: p.id,
+    wager: p.wager,
+    supportIds: p.supportIds,
+    ...visibleCards(p.deal),
   };
 }
-export function settle(s: Save, command: StartRound, seed: () => number) {
-  const { supportIds, wager, practice, commandId, gameId } = command;
-  if (gameId !== "J01" || !catalog.starterBets.includes(wager))
-    throw new RoundError("Jeu ou mise invalide.");
-  if (!practice && s.balance < wager)
-    throw new RoundError("Solde insuffisant.");
-  if (supportIds.length > 3 || new Set(supportIds).size !== supportIds.length)
-    throw new RoundError("Équipe invalide.");
-  const available = supports(s);
-  const slots = supportIds.map((id) => {
-    const member = available.find((x) => x.id === id);
-    if (!member) throw new RoundError("Support indisponible.");
-    return member.effects;
-  });
-  const rng = new Random(practice ? seed() : (s.rngState ?? seed()));
-  const result = games[gameId].resolve(rng, slots);
+export type Open = ReturnType<typeof publicDeal>;
+export function project(s: Save, gameId: Game) {
+  const host = catalog.characters.find(
+    (c) => c.rarity === "legendary" && c.gameId === gameId,
+  );
+  const level = host && s.owned[host.id]?.level;
+  const bets =
+    host?.rarity === "legendary"
+      ? host.levels[(level || 1) - 1].bets
+      : catalog.starterBets;
+  const last = [...s.recentResults].reverse().find((r) => r.gameId === gameId);
+  return {
+    gameId,
+    locked: gameId === "J04" && !level,
+    team: s.teams[gameId] ?? [],
+    supports: supports(s, gameId),
+    last,
+    reduced: s.settings.reducedMotion,
+    bets: bets.map((wager) => ({ wager, available: s.balance >= wager })),
+  };
+}
+function finish(
+  s: Save,
+  practice: boolean,
+  id: string,
+  gameId: Game,
+  wager: number,
+  supportIds: string[],
+  result:
+    | ReturnType<typeof flip>
+    | ReturnType<typeof triple>
+    | ReturnType<typeof chooseCard>
+    | ReturnType<typeof games.J01.resolve>,
+  rng: Random,
+  alreadyPaid = false,
+) {
   const gross = payout(wager, result.multiplier);
   const round = roundSchema.parse({
     gameId,
-    id: commandId,
+    id,
     status: "settled",
     wager,
     supportIds,
@@ -79,11 +112,87 @@ export function settle(s: Save, command: StartRound, seed: () => number) {
   if (practice) return { round };
   const next: Save = {
     ...s,
-    balance: change(change(s.balance, -wager), gross),
+    balance: change(alreadyPaid ? s.balance : change(s.balance, -wager), gross),
     rngState: rng.state,
     teams: { ...s.teams, [gameId]: supportIds },
     recentResults: [...s.recentResults, round].slice(-20),
-    lastCommandIds: [...s.lastCommandIds, commandId].slice(-100),
+    lastCommandIds: alreadyPaid
+      ? s.lastCommandIds
+      : [...s.lastCommandIds, id].slice(-100),
   };
+  delete next.pendingRound;
   return { round, next };
+}
+export function complete(
+  s: Save,
+  p: Pending,
+  choice: number,
+  practice: boolean,
+) {
+  if (choice !== 0 && choice !== 1) throw new RoundError("Carte inconnue.");
+  const rng = new Random(p.deal.rngState);
+  return finish(
+    s,
+    practice,
+    p.id,
+    p.gameId,
+    p.wager,
+    p.supportIds,
+    chooseCard(rng, p.deal, choice),
+    rng,
+    true,
+  );
+}
+export function settle(
+  s: Save,
+  command: StartRound,
+  seed: () => number,
+): { round: Round; next?: Save } | { pending: Pending; next?: Save } {
+  const { supportIds, wager, practice, commandId, gameId } = command;
+  if (!catalog.games.includes(gameId) || typeof practice !== "boolean")
+    throw new RoundError("Jeu invalide.");
+  if (!practice && s.pendingRound)
+    throw new RoundError("Terminez d’abord votre choix de carte.");
+  const view = project(s, gameId);
+  if (view.locked && !practice) throw new RoundError("Mira est requise.");
+  if (!view.bets.some((b) => b.wager === wager))
+    throw new RoundError("Mise invalide.");
+  if (!practice && s.balance < wager)
+    throw new RoundError("Solde insuffisant.");
+  if (supportIds.length > 3 || new Set(supportIds).size !== supportIds.length)
+    throw new RoundError("Équipe invalide.");
+  const slots = supportIds.map((id) => {
+    const member = view.supports.find((x) => x.id === id);
+    if (!member) throw new RoundError("Support indisponible.");
+    return member.effects;
+  });
+  const rng = new Random(practice ? seed() : (s.rngState ?? seed()));
+  if (gameId === "J03") {
+    const pending = pendingSchema.parse({
+      gameId,
+      id: commandId,
+      supportIds,
+      wager,
+      deal: deal(rng, slots),
+    });
+    if (practice) return { pending };
+    return {
+      pending,
+      next: {
+        ...s,
+        pendingRound: pending,
+        balance: change(s.balance, -wager),
+        rngState: rng.state,
+        teams: { ...s.teams, J03: supportIds },
+        lastCommandIds: [...s.lastCommandIds, commandId].slice(-100),
+      },
+    };
+  }
+  const result =
+    gameId === "J01"
+      ? games.J01.resolve(rng, slots)
+      : gameId === "J02"
+        ? flip(rng, slots, side.parse(command.prediction))
+        : triple(rng, slots);
+  return finish(s, practice, commandId, gameId, wager, supportIds, result, rng);
 }

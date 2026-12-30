@@ -26,6 +26,7 @@ it("règle une fois et restitue la même partie sans RNG privé", async () => {
   ]);
   expect(attempts.filter((x) => x.status === "fulfilled")).toHaveLength(1);
   const round = await app.startRound(request);
+  if (round.status !== "settled") throw Error("Duel non réglé");
   const saved = await store.load();
   expect(saved).toMatchObject({
     revision: 1,
@@ -68,11 +69,13 @@ it("rejette mise et équipe invalides sans écrire", async () => {
 it("fixture à trois supports, filtrage et intégrité du règlement", () => {
   const s = initial(clock);
   s.owned.jade = { level: 1, copies: 0 };
-  const { next, round } = settle(
+  const transition = settle(
     s,
     { ...request, supportIds: ["jade", "iris", "nora"] },
     () => 5,
   );
+  if (!("round" in transition)) throw Error("Duel non réglé");
+  const { next, round } = transition;
   expect(round.result.attempts.map((a) => a.id)).toEqual(["D01", "G01", "G02"]);
   expect(compatible("D01", { tags: ["DICE"], capabilities: [] })).toBe(false);
   expect(
