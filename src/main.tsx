@@ -17,7 +17,6 @@ import {
   Settings,
   Ellipsis,
   ArrowRight,
-  Sparkles,
   ChevronRight,
   Star,
   Diamond,
@@ -31,7 +30,17 @@ import { RoundError } from "./application/round";
 import { catalog } from "@/domain/model";
 import fr from "@/data/fr.json";
 import "./style.css";
-const session = new Session(indexed(), { nowMs: Date.now }, seed);
+import "./collection.css";
+import {
+  Collection,
+  Gacha,
+  Detail,
+  Income,
+  Gallery,
+  HallIncome,
+} from "./Collection";
+import { ProgressError, type Action, type Drop } from "./domain/progression";
+const session = new Session(indexed(), { nowMs: () => Date.now() }, seed);
 const channel =
   typeof BroadcastChannel === "function" ? new BroadcastChannel("astra") : null;
 type View = Awaited<ReturnType<Session["read"]>>;
@@ -55,6 +64,22 @@ async function refresh() {
   }
 }
 void refresh();
+async function updateIncome() {
+  const before = useUI.getState();
+  if (before.busy || !before.view || document.hidden) return;
+  try {
+    const view = await session.read();
+    if (useUI.getState() === before) update({ view });
+  } catch {
+    if (useUI.getState() === before)
+      update({
+        error: true,
+        message: "Lecture impossible. Sauvegarde préservée.",
+      });
+  }
+}
+window.setInterval(updateIncome, 15000);
+document.addEventListener("visibilitychange", updateIncome);
 if (channel)
   channel.onmessage = () => {
     if (!useUI.getState().busy) void refresh();
@@ -69,7 +94,7 @@ async function run(action: () => Promise<void>, quiet = false) {
   } catch (e) {
     update({
       message:
-        e instanceof RoundError
+        e instanceof RoundError || e instanceof ProgressError
           ? e.message
           : e instanceof Conflict
             ? "Modification dans un autre onglet. Données actualisées."
@@ -166,7 +191,25 @@ function Games({ all = false }) {
 }
 function App() {
   const { view, busy, error, message } = useUI();
-  const path = useLocation().pathname;
+  const { pathname: path, search } = useLocation();
+  const props = view
+    ? {
+        data: view.collection,
+        disabled: busy || !!view.pending || error,
+        execute: (
+          action: Action,
+          done?: (drops: Drop[], amount: number) => void,
+        ) =>
+          run(async () => {
+            const result = await session.transact(
+              action,
+              view.revision,
+              crypto.randomUUID(),
+            );
+            done?.(result.drops, result.collected);
+          }),
+      }
+    : null;
   const game = catalog.games.find((k) => path === "/games/" + k);
   const person = catalog.characters.find((c) => path === "/collection/" + c.id);
   const title =
@@ -234,6 +277,7 @@ function App() {
               </Link>
             </div>
             <Games />
+            {view && <HallIncome data={view.collection} />}
             <div className="row">
               <h3>Ma collection</h3>
               <Link to="/collection">
@@ -242,7 +286,7 @@ function App() {
             </div>
             <section className="panel">
               {view
-                ? view.characters.map((id) => (
+                ? view.characters.slice(0, 5).map((id) => (
                     <Link key={id} to={"/collection/" + id}>
                       <Diamond />
                       {fr[id as keyof typeof fr]}
@@ -340,16 +384,33 @@ function App() {
               />
             </label>
           </section>
-        ) : path === "/collection" ? (
-          <section className="panel">
-            {catalog.characters.map((c) => (
-              <Link key={c.id} to={"/collection/" + c.id}>
-                <Sparkles />
-                {fr[c.id as keyof typeof fr]} · {fr[c.rarity]} ·{" "}
-                {view?.characters.includes(c.id) ? "Acquise" : "À découvrir"}
-              </Link>
-            ))}
-          </section>
+        ) : person ||
+          ["/collection", "/gacha", "/income", "/gallery"].includes(path) ? (
+          !props ? (
+            !busy && (
+              <section className="panel">
+                <Link to="/">Retour au hall</Link>
+                {!error && (
+                  <button onClick={() => run(() => session.start())}>
+                    Nouvelle partie
+                  </button>
+                )}
+              </section>
+            )
+          ) : person ? (
+            <Detail
+              {...props}
+              m={props.data.members.find((m) => m.id === person.id)!}
+            />
+          ) : path === "/collection" ? (
+            <Collection data={props.data} />
+          ) : path === "/gacha" ? (
+            <Gacha {...props} />
+          ) : path === "/income" ? (
+            <Income {...props} />
+          ) : (
+            <Gallery key={search} search={search} data={props.data} />
+          )
         ) : (
           <section className="panel">
             <p>

@@ -21,3 +21,10 @@
 - J03 représente chaque carte physique par un entier entre 0 et 51. Une transformation modifie uniquement le rang effectif. K04 prend le rang de l’autre carte physique. K01 et K02 sont résolus avant le choix.
 - La donne avec mise enregistre en une transaction débit, trois cartes, état RNG, effets ordonnés et révélations. Une signature des paramètres de règles bloque une reprise incompatible. Le choix règle la partie une fois sous contrôle de révision. La vue de jeu expose uniquement les indices autorisés. Le JSON de secours contient la donne privée et doit rester local.
 - Les parties d’entraînement utilisent un état éphémère. Le rechargement abandonne un essai sans toucher à la partie sauvegardée. J04 utilise les paliers de Mira si elle est possédée, sinon le premier niveau en entraînement.
+
+## Jalon 3
+
+- La bannière Standard utilise le générateur de la sauvegarde. Chaque tirage choisit une rareté puis une entrée pondérée dans cette rareté. Les probabilités individuelles s’affichent en fractions exactes. Les dix acquisitions d’un lot sont résolues dans l’ordre avant une écriture unique. Les doublons au niveau maximum restent stockés.
+- Quatre communes supplémentaires portent le total à cinq. Les nouvelles communes commencent inactives. Le revenu est projeté à la lecture, puis recalculé dans la commande de collecte, de déplacement ou d’amélioration. Seules les communes déplacées changent d’origine temporelle lors d’une modification des postes. L’interface actualise les stocks toutes les 15 secondes et au retour sur l’onglet.
+- Les personnages adultes ont des portraits SVG de substitution dessinés localement. Les mêmes cinq contenus provisoires sont déclinés par personnage. Les niveaux 1, 2 et 5 ouvrent des tenues, le niveau 3 une illustration et le niveau 4 un court dialogue. Les effets des supports restent identiques aux cinq niveaux en attendant l’équilibrage.
+- Le format v1 accepte les anciennes sauvegardes. Une tenue sélectionnée doit être un contenu accessible du personnage. Pendant une donne en attente, les commandes de progression sont refusées. Aucun achat en argent réel.

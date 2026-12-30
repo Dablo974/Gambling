@@ -1,0 +1,281 @@
+.shelf,
+.odds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+.collector,
+.odds details,
+.profile,
+.summon,
+.fund {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.collector,
+button.collector,
+button.collector:hover {
+  display: block;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  min-width: 0;
+  background: var(--surface);
+}
+a.collector:hover,
+button.collector:enabled:hover {
+  border-color: var(--gold);
+}
+.collector > div:last-child {
+  padding: 14px;
+}
+.collector strong,
+.collector small {
+  display: block;
+  margin-top: 6px;
+}
+.collector button {
+  margin-top: 12px;
+  padding: 8px;
+  font-size: 13px;
+}
+.portrait,
+.lockedArt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 10/9;
+  overflow: hidden;
+  background-image: radial-gradient(circle, #fff2, transparent 70%);
+}
+.portrait svg {
+  width: 100%;
+  display: block;
+}
+.portrait.terrace {
+  background: url(/night.svg) 85% center/cover;
+}
+.portrait.terrace svg {
+  width: 68%;
+  align-self: end;
+}
+.lockedArt {
+  background: #121223;
+  color: #a6a2c6;
+}
+.rarity {
+  font-size: 14px;
+  font-weight: 600;
+}
+.common {
+  color: #d7d6e5;
+}
+.rare {
+  color: #88cbff;
+}
+.epic {
+  color: #dfa4ff;
+}
+.legendary {
+  color: var(--gold);
+}
+.filters,
+.fund {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.filters select,
+.filters input {
+  background: #222039;
+  color: inherit;
+  border: 1px solid #494669;
+  border-radius: 10px;
+  font: inherit;
+  min-height: 46px;
+  padding: 10px;
+  max-width: 100%;
+  min-width: 0;
+}
+.filters input {
+  flex: 1 1 200px;
+}
+.profile,
+.summon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  align-items: center;
+  margin-bottom: 24px;
+}
+.profile > div:last-child {
+  padding: 24px;
+}
+.profile h3,
+.fund h3 {
+  margin-top: 10px;
+}
+.profile button,
+.profile .btn {
+  margin-top: 16px;
+}
+.summon {
+  background:
+    linear-gradient(100deg, #191634 15%, #392964c4),
+    url(/night.svg) center/cover;
+  padding: 36px;
+  grid-template-columns: 1fr 1fr;
+}
+.summon h2 {
+  color: #fff4d6;
+}
+.stars {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+.stars .collector {
+  position: absolute;
+  width: 33%;
+  box-shadow: 0 12px 35px #0e0a2599;
+  transform: rotate(-8deg) translateX(-99%);
+}
+.stars .collector:nth-child(2) {
+  position: relative;
+  transform: none;
+  z-index: 1;
+  border-color: #ffc674;
+}
+.stars .collector:last-child {
+  transform: rotate(8deg) translateX(99%);
+}
+.stars .collector:hover,
+.stars .collector:focus-visible {
+  z-index: 2;
+}
+.odds {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+.odds details {
+  padding: 12px;
+}
+.odds summary {
+  cursor: pointer;
+  line-height: 44px;
+}
+.odds a {
+  display: flex;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.fund {
+  padding: 18px 22px;
+  justify-content: space-between;
+}
+.fund .portrait {
+  width: 68px;
+  border-radius: 12px;
+}
+.fund progress {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  accent-color: var(--gold);
+}
+a.fund {
+  display: flex;
+  justify-content: flex-start;
+  color: var(--gold);
+}
+a.fund svg:last-child {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal .collector {
+    animation: appear 0.38s ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.3;
+    transform: translateY(12px);
+  }
+}
+@media (max-width: 1050px) {
+  .summon {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+  .stars {
+    width: min(100%, 480px);
+    margin: auto;
+  }
+  .odds {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .profile,
+  .odds {
+    grid-template-columns: 1fr;
+  }
+  .profile > .portrait {
+    max-height: 240px;
+    aspect-ratio: auto;
+  }
+  .profile > .portrait svg {
+    max-width: 260px;
+  }
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .collector > div:last-child {
+    padding: 10px;
+  }
+  .filters select {
+    flex: auto;
+    font-size: 14px;
+  }
+  .summon {
+    padding: 16px;
+  }
+  .summon button {
+    font-size: 13px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .stars {
+    min-height: 190px;
+  }
+  .stars .collector {
+    width: 34%;
+  }
+  .stars .collector small,
+  .stars .rarity {
+    display: none;
+  }
+  .stars .collector:first-child {
+    transform: rotate(-8deg) translateX(-96%);
+  }
+  .stars .collector:last-child {
+    transform: rotate(8deg) translateX(96%);
+  }
+  .fund {
+    padding: 12px;
+  }
+  .collector strong {
+    font-size: 16px;
+  }
+  .rarity {
+    font-size: 13px;
+  }
+  .fund > div {
+    max-width: 100%;
+  }
+}

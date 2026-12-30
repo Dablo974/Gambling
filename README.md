@@ -1,6 +1,8 @@
 ﻿# Astra
 
-Prototype local en français. Choisir **Nouvelle partie** pour accéder au Duel de dés, à Pile ou face et à Carte supérieure. Le menu **Jeux** permet aussi de découvrir Triple Dice en entraînement. Mira déverrouillera ses mises virtuelles quand les tirages seront disponibles.
+Prototype local en français. Choisir **Nouvelle partie** pour accéder au Duel de dés, à Pile ou face et à Carte supérieure. Le menu **Jeux** permet de découvrir Triple Dice en entraînement. Obtenir Mira déverrouille ses mises virtuelles.
+
+**Gacha** affiche le prix et les probabilités des tirages. **Collection** permet de dépenser des doublons et des pièces pour améliorer un personnage, puis de choisir sa tenue. **Galerie** présente les contenus de démonstration. Dans **Revenus**, collecter le stock des communes et choisir jusqu’à trois productrices. Lune est active dès le départ.
 
 La mise de Carte supérieure est débitée à la donne. Après un rechargement, **Reprendre Carte supérieure** permet de choisir une carte sans nouveau tirage. Terminer ce choix avant de lancer une autre partie avec des pièces ou de remplacer la sauvegarde. Le mode **Entraînement** reste disponible à solde nul et ne modifie aucune donnée sauvegardée.
 

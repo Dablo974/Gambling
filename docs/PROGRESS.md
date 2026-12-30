@@ -63,3 +63,23 @@ Tests déterministes des 132 600 donnes ordonnées et des 216 lancers. Les retou
 ### Limites et suite
 
 Les nouveaux supports et Mira sont testés par fixtures. La partie initiale conserve Iris, Nora et Lune. L’entraînement permet de découvrir Triple Dice avant le déverrouillage de Mira. Le jalon 3 introduira les tirages, les doublons, les améliorations, les revenus passifs et la galerie.
+
+## Jalon 3 — Progression et collection
+
+- [x] Jalon 2 intégré sur main et vérifié sur origin/main au commit d4939f6. Branche feature/jalon-3-progression.
+- [x] Catalogue de 29 personnages adultes de démonstration, dont 5 communes, 23 supports et Mira. Prix, poids, niveaux, tenues et contenus dans src/data/economy.json.
+- [x] Tirages Standard ×1 et ×10, doublons, améliorations et revenus dans src/domain/progression.ts. Accès permanent à Triple Dice avec Mira. Commandes versionnées dans src/application/save.ts.
+- [x] Collection filtrable, fiches, tirages avec confirmation et détail des poids, revenus, galerie et portraits SVG locaux dans src/Collection.tsx et src/collection.css.
+- [x] Les identifiants des résultats encore visibles sont conservés lors de la rotation de l’historique des commandes.
+
+### Vérifications du jalon 3
+
+- [x] npm run typecheck, npm run lint et npm run build réussis. JavaScript gzip 134,40 ko. Deux avertissements d’annotation Zod déjà connus.
+- [x] npm test, 32/32. Tirages et doublons, dix tirages séquentiels, coût d’une amélioration, plafond, recul temporel, changement de poste, droits de tenue, déverrouillage de Mira, échec de commit et historique après cent commandes.
+- [x] npm run test:e2e, 18/18 sur Edge en 25,7 s. Victoire, tirage, doublon de Lune, amélioration, tenue, rechargement, galerie et collecte. Double collecte refusée entre deux onglets. Captures à 360, 768, 1440 et 1920 px, revue visuelle mobile, tablette et bureau.
+
+### Difficultés et limites
+
+Le parcours navigateur utilise une sauvegarde de test exportée depuis le jeu et une graine fixe. Le premier essai simulait le passage du temps trop tard, après le changement de niveau. L’horloge est désormais fixée dès le chargement et le test vérifie les 200 pièces acquises au tarif initial avant la collecte.
+
+Les tenues, illustrations et dialogues restent des exemples partagés. Les valeurs d’effet des supports se répètent sur les cinq niveaux. Les portraits sont des substitutions locales. Aucune publication, aucun paiement. Les jeux J05 à J08 et leurs hôtes relèvent du jalon 4.

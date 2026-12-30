@@ -19,7 +19,7 @@ function trace(value: string) {
     return labels[value];
   return decimal(value);
 }
-const effects: Record<DuelEffect, string> = {
+export const effects: Record<DuelEffect, string> = {
   C01: "Seconde chance · 10 % de relancer une erreur.",
   C02: "Spécialiste pile · +0,10 si pile gagnant.",
   C03: "Spécialiste face · +0,10 si face gagnante.",
