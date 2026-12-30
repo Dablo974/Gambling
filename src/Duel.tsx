@@ -1,3 +1,4 @@
+import { Table, ExtraRules, ExtraResult, extraLog } from "./Legendary";
 import { cardName, type Side } from "./domain/tables";
 import type { Open, Game } from "./application/round";
 import { J04 as tripleRules } from "./data/games.json";
@@ -20,6 +21,23 @@ function trace(value: string) {
   return decimal(value);
 }
 export const effects: Record<DuelEffect, string> = {
+  W01: "Relance · 20 % de relancer un zéro.",
+  W02: "Coussin · +0,2 à ×0,5.",
+  W03: "Secteur doré · +0,5 si secteur ≥ ×3.",
+  W04: "Transformation · 12 % de convertir zéro en ×1.",
+  N01: "Correction · 10 % de réduire un écart positif de 1.",
+  N02: "Relance · 10 % de retirer si écart ≥ 4.",
+  N03: "Proximité · +0,3 si écart 1.",
+  N04: "Exactitude · +0,3 si prédiction exacte.",
+  H01: "Détection · 20 % de révéler le coffre vide.",
+  H02: "Indice · 25 % de dire si le premier est le meilleur.",
+  H03: "Repli · 10 % de changer de coffre si vide.",
+  H04: "Prime · +0,15 à ×1,05.",
+  P01: "Paire · +0,3.",
+  P02: "Remplacement · 15 % de remplacer la carte basse si carte haute.",
+  P03: "Couleur · 10 % de compléter deux sortes identiques.",
+  P04: "Suite · +0,4 sur suite ou suite couleur.",
+  P05: "Ajustement · 15 % de relever le rang minimum de 1 sur paire ou rangs voisins.",
   C01: "Seconde chance · 10 % de relancer une erreur.",
   C02: "Spécialiste pile · +0,10 si pile gagnant.",
   C03: "Spécialiste face · +0,10 si face gagnante.",
@@ -102,10 +120,11 @@ function Die({ name, value }: { name: string; value?: number }) {
     </div>
   );
 }
-type Options = { prediction?: Side; choice?: number; roundId?: string } & Pick<
-  StartRound,
-  "practice" | "supportIds" | "wager"
->;
+type Options = {
+  prediction?: Side | number;
+  choice?: number;
+  roundId?: string;
+} & Pick<StartRound, "practice" | "supportIds" | "wager">;
 type Props = {
   game: Game;
   view: NonNullable<Awaited<ReturnType<Session["read"]>>>;
@@ -123,8 +142,16 @@ export function Duel({ view, game, busy, play }: Props) {
   const [prediction, setPrediction] = practice
     ? trialPrediction
     : normalPrediction;
-  const pending =
-    game === "J03" ? (practice ? training : view.pending) : undefined;
+  const normalNumber = useState(
+    d.last?.gameId === "J06" ? d.last.result.prediction : 5,
+  );
+  const trialNumber = useState(5);
+  const [number, setNumber] = practice ? trialNumber : normalNumber;
+  const pending = practice
+    ? training
+    : game === view.pendingGame
+      ? view.pending
+      : undefined;
   const blocked = !!pending || (!practice && !!view.pending);
   const first =
     pending?.wager ??
@@ -163,7 +190,8 @@ export function Duel({ view, game, busy, play }: Props) {
           practice,
           wager,
           supportIds: team,
-          prediction: game === "J02" ? prediction : undefined,
+          prediction:
+            game === "J02" ? prediction : game === "J06" ? number : undefined,
           choice,
           roundId: pending?.id,
         },
@@ -190,7 +218,10 @@ export function Duel({ view, game, busy, play }: Props) {
     <div className={"duel " + game}>
       <section className="tabletop">
         {d.locked && (
-          <p>Partie verrouillée · Obtenez Mira pour jouer avec vos pièces.</p>
+          <p>
+            Partie verrouillée · Obtenez {d.hostName} pour jouer avec vos
+            pièces.
+          </p>
         )}
         <div className="modes">
           {["Partie", "Entraînement"].map((label, i) => (
@@ -217,7 +248,16 @@ export function Duel({ view, game, busy, play }: Props) {
             "arena " + (motion && round?.id === animated ? "rolling" : "")
           }
         >
-          {game === "J01" ? (
+          {game >= "J05" ? (
+            <Table
+              game={game}
+              round={round}
+              pending={pending}
+              target={number}
+              choose={launch}
+              disabled={busy || locked}
+            />
+          ) : game === "J01" ? (
             <>
               <Die
                 name="Vous"
@@ -290,7 +330,7 @@ export function Duel({ view, game, busy, play }: Props) {
         <div className="verdict" aria-live="polite">
           {pending ? (
             <>
-              <h3>Choisissez une carte</h3>
+              <h3>Choisissez {game === "J07" ? "un coffre" : "une carte"}</h3>
               <p>
                 Mise {coins(pending.wager)} ·{" "}
                 {practice ? "Simulation" : "Déjà débitée"}
@@ -324,6 +364,7 @@ export function Duel({ view, game, busy, play }: Props) {
                   +{round.result.bonus} · Supports +{round.result.extra}
                 </p>
               )}
+              <ExtraResult round={round} />
               <div className="ledger">
                 {[
                   ["Mise", coins(round.wager)],
@@ -342,6 +383,10 @@ export function Duel({ view, game, busy, play }: Props) {
               <h3>
                 {
                   {
+                    J05: "Faites tourner la roue",
+                    J06: "Prédisez le nombre",
+                    J07: "Trois coffres, un choix",
+                    J08: "Formez une combinaison",
                     J01: "Le plus grand dé gagne",
                     J02: "Prédisez le côté gagnant",
                     J03: "Battez la carte de l’hôte",
@@ -352,6 +397,10 @@ export function Duel({ view, game, busy, play }: Props) {
               <p>
                 {
                   {
+                    J05: "20 secteurs de même taille.",
+                    J06: "De 1 à 10, un voisin rapporte ×2.",
+                    J07: "Les contenus sont fixés avant votre choix.",
+                    J08: "Trois cartes sans remise.",
                     J01: "En cas d’égalité, la mise est rendue.",
                     J02: "Un bon pronostic rapporte ×2,04.",
                     J03: "Deux cartes au choix après la donne.",
@@ -369,6 +418,22 @@ export function Duel({ view, game, busy, play }: Props) {
         </div>
       </section>
       <fieldset disabled={busy || locked || blocked} className="controls">
+        {game === "J06" && (
+          <>
+            <h3>Prédiction</h3>
+            <div className="numbers">
+              {Array.from({ length: 10 }, (_, i) => (
+                <button
+                  key={i}
+                  aria-pressed={i + 1 === number}
+                  onClick={() => setNumber(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {game === "J02" && (
           <>
             <h3>Prédiction</h3>
@@ -466,7 +531,15 @@ export function Duel({ view, game, busy, play }: Props) {
                 ? "Lancer la pièce"
                 : game === "J03"
                   ? "Distribuer"
-                  : "Lancer les dés"}
+                  : game === "J05"
+                    ? "Tourner la roue"
+                    : game === "J06"
+                      ? "Tirer le nombre"
+                      : game === "J07"
+                        ? "Préparer les coffres"
+                        : game === "J08"
+                          ? "Tirer trois cartes"
+                          : "Lancer les dés"}
         </button>
       </fieldset>
       <section className="notes">
@@ -483,7 +556,10 @@ export function Duel({ view, game, busy, play }: Props) {
                   ? "Premier lancer · " + round.result.initial
                   : round.gameId === "J04"
                     ? "Premier lancer · " + round.result.initial.join(" / ")
-                    : "Donne · " + round.result.cards.map(cardName).join(" / ")}
+                    : round.gameId === "J03"
+                      ? "Donne · " +
+                        round.result.cards.map(cardName).join(" / ")
+                      : extraLog(round)}
             </p>
             {result.attempts.length === 0
               ? "Sans support"
@@ -518,7 +594,9 @@ export function Duel({ view, game, busy, play }: Props) {
         )}
         <details>
           <summary>Règles et probabilités</summary>
-          {game === "J02" ? (
+          {game >= "J05" ? (
+            <ExtraRules game={game} />
+          ) : game === "J02" ? (
             <p>
               Pièce équilibrée. Sans support, 1 chance sur 2 de recevoir ×2,04,
               sinon ×0.

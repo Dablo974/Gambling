@@ -320,3 +320,234 @@
     font-size: 13px;
   }
 }
+.trioArt {
+  position: relative;
+  width: 140px;
+  height: 110px;
+}
+.trioArt span {
+  position: absolute;
+  font:
+    58px/1 "Segoe UI Symbol",
+    sans-serif;
+  display: grid;
+  place-items: center;
+  width: 53px;
+  height: 53px;
+  border-radius: 10px;
+  box-shadow:
+    0 6px #b38ee7,
+    0 12px 18px #24103777;
+  background: #fff2ee;
+  color: #572784;
+  transform: rotate(-15deg);
+  left: 11px;
+  top: 44px;
+}
+.trioArt span:nth-child(2) {
+  left: 44px;
+  top: 0;
+  transform: rotate(7deg);
+  color: #542232;
+  background: var(--gold);
+  box-shadow: 0 6px #c78446;
+}
+.trioArt span:last-child {
+  left: 73px;
+  top: 49px;
+  transform: rotate(18deg);
+  background: #46237a;
+  color: white;
+  box-shadow: 0 6px #251346;
+}
+@media (max-width: 767px) {
+  .trioArt {
+    scale: 0.68;
+    position: absolute;
+  }
+  .game .caption small {
+    font-size: 12px;
+  }
+}
+.g4,
+.g6 {
+  --light: #b57538;
+  --dark: #472142;
+}
+.g5,
+.g7 {
+  --light: #4383ad;
+  --dark: #22224a;
+}
+.fortune {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  box-shadow: 0 6px 25px #10071e99;
+  flex-shrink: 0;
+}
+.disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 5px solid var(--gold);
+  overflow: hidden;
+}
+.disc span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  padding-top: 7px;
+  font-size: 12px;
+  color: white;
+  font-weight: 600;
+}
+.fortune:after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 9px);
+  top: -12px;
+  border: 9px solid transparent;
+  border-top: 20px solid #fff3cc;
+  filter: drop-shadow(0 2px 2px #1c1539);
+}
+.hub,
+.mysteryIcon {
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  background: #201631;
+  font: 26px Georgia;
+}
+.hub {
+  position: absolute;
+  inset: 32%;
+}
+.mysteryIcon {
+  width: 85px;
+  height: 85px;
+  font-size: 52px;
+}
+.art .fortune {
+  transform: scale(0.56);
+  margin-top: -38px;
+}
+.miniHand {
+  background: ivory;
+  color: #302445;
+  padding: 12px;
+  font-size: 26px;
+  border-radius: 10px;
+  transform: rotate(-8deg);
+}
+.miniHand span {
+  color: #c24157;
+}
+.J05 .arena {
+  height: 266px;
+}
+.J06 .tabletop,
+.J08 .tabletop {
+  background: radial-gradient(ellipse at 50% 30%, #276082, #18152f);
+}
+.J05 .tabletop,
+.J07 .tabletop {
+  background: radial-gradient(ellipse at 50% 30%, #6a374c, #221932);
+}
+.digits,
+.vaults {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 1;
+  width: 100%;
+}
+.digits strong {
+  display: block;
+  font: 52px Georgia;
+  margin-top: 8px;
+  color: var(--gold);
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.duel .numbers button:not(.launch) {
+  padding: 0;
+}
+.vaults > div,
+.duel .vaults button:not(.launch) {
+  width: 30%;
+  min-height: 132px;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  background: #312037;
+  color: #ffe9b8;
+  padding: 8px 2px;
+  font: 14px system-ui;
+  border-radius: 12px;
+  border: 1px solid #a87e54;
+}
+.vaults svg {
+  width: 50px;
+  height: 50px;
+  color: #ffcd79;
+}
+.vaults strong {
+  font-size: 14px;
+}
+.vaults .picked {
+  outline: 3px solid var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolling .disc {
+    animation: wheelSpin 0.52s ease-out;
+  }
+  .rolling .digits,
+  .rolling .vaults {
+    animation: appear 0.38s ease-out;
+  }
+}
+@keyframes wheelSpin {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+@media (max-width: 767px) {
+  .art .fortune {
+    transform: scale(0.36);
+    margin-top: -63px;
+  }
+  .g4 .art {
+    display: flex;
+    justify-content: center;
+  }
+  .g4 .art .fortune {
+    margin: 0;
+  }
+  .miniHand {
+    font-size: 16px;
+    padding: 7px;
+  }
+  .g6 svg {
+    width: 58px;
+  }
+  .mysteryIcon {
+    width: 58px;
+    height: 58px;
+    font-size: 34px;
+  }
+  .vaults {
+    gap: 6px;
+  }
+  .vaults strong {
+    font-size: 12px;
+  }
+}

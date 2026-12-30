@@ -83,3 +83,24 @@ Les nouveaux supports et Mira sont testés par fixtures. La partie initiale cons
 Le parcours navigateur utilise une sauvegarde de test exportée depuis le jeu et une graine fixe. Le premier essai simulait le passage du temps trop tard, après le changement de niveau. L’horloge est désormais fixée dès le chargement et le test vérifie les 200 pièces acquises au tarif initial avant la collecte.
 
 Les tenues, illustrations et dialogues restent des exemples partagés. Les valeurs d’effet des supports se répètent sur les cinq niveaux. Les portraits sont des substitutions locales. Aucune publication, aucun paiement. Les jeux J05 à J08 et leurs hôtes relèvent du jalon 4.
+
+## Jalon 4 — Catalogue complet, prêt à valider
+
+- [x] Jalon 3 intégré et vérifié sur origin/main au commit a99d7fd. Suite sur feature/jalon-4-catalogue.
+- [x] Huit jeux, 40 modificateurs et 50 personnages adultes de démonstration. Cinq communes, 40 supports et cinq hôtes. Entraînement disponible sur les huit jeux.
+- [x] src/domain/legendary.ts et src/data/legendary.json pour les règles J05–J08. Intégration dans les commandes, les projections et le schéma de sauvegarde. Reprise J07 sans nouvelle permutation, avec contrôle du choix et du débit.
+- [x] Catalogue, plateaux et journaux dans src/main.tsx, src/Legendary.tsx, src/Duel.tsx et src/duel.css. Fiches des hôtes associées à leur jeu.
+
+| Jeu | Retour brut moyen sans support | Avec effet propre, G01, G02 |
+|---|---:|---:|
+| Roue des fortunes · W01 | 1,020000 | 1,165720 |
+| Nombre mystère · N01, cible 5 | 1,020000 | 1,253200 |
+| Nombre mystère · N01, cible 1 | 1,020000 | 1,225600 |
+| Trois Coffres · H01, évitement du vide révélé | 1,020000 | 1,168100 |
+| Trois Cartes · P01 | 1,017466 | 1,108527 |
+
+- [x] npm run typecheck, npm run lint et npm run build réussis. JavaScript gzip 141,23 ko. Deux avertissements de commentaires Zod déjà connus.
+- [x] npm test, 39/39. Énumération des 20 secteurs, des 10 cibles, des 6 permutations et des 22 100 mains. Le premier échantillon ne déclenchait pas T04. Un triple six imposé vérifie maintenant le cumul T04/T05/T06 et le score de 38.
+- [x] npm run test:e2e, 22/22 sur Edge en 24 s. Vérification des quatre largeurs et de la reprise du troisième coffre après rechargement. Captures catalogue, roue, nombre, coffres et poker dans test-results/. Revue visuelle mobile, tablette et bureau.
+
+Les nouveaux noms et portraits restent provisoires. N01 conserve les valeurs de MINIGAMES malgré son rendement élevé. Après validation, jalon 5 pour le simulateur, les statistiques et les exports JSON/CSV.

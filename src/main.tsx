@@ -1,3 +1,4 @@
+import { Cover } from "./Legendary";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter,
@@ -21,7 +22,6 @@ import {
   Star,
   Diamond,
   Spade,
-  LockKeyhole,
 } from "lucide-react";
 import { Session, Conflict } from "@/application/save";
 import { indexed, seed } from "@/infrastructure/storage";
@@ -136,15 +136,26 @@ function navigation(start: number, end: number) {
     </NavLink>
   ));
 }
-const titles = ["Automatique", "Prédiction", "Choix", "Automatique"];
+const titles = [
+  "Automatique",
+  "Prédiction",
+  "Choix",
+  "Automatique",
+  "Automatique",
+  "Prédiction",
+  "Choix",
+  "Automatique",
+];
 function Games({ all = false }) {
-  const locked = useUI((s) => s.view?.games.J04.locked ?? true);
+  const games = useUI((s) => s.view?.games);
   return (
     <div className="grid">
-      {catalog.games.slice(0, all ? 4 : 3).map((id, i) => (
+      {catalog.games.slice(0, all ? 8 : 3).map((id, i) => (
         <Link className={"game g" + i} key={id} to={"/games/" + id}>
           <div className="art">
-            {i === 1 ? (
+            {i >= 3 ? (
+              <Cover i={i} />
+            ) : i === 1 ? (
               <span className="coin">
                 <Star fill="currentColor" />
               </span>
@@ -167,25 +178,19 @@ function Games({ all = false }) {
               <strong>{fr[id]}</strong>
               <small>
                 {titles[i]} ·{" "}
-                {id === "J04" && locked ? "Entraînement" : "Jouer"}
+                {(games?.[id].locked ?? i >= 3) ? "Entraînement" : "Jouer"}
               </small>
+              {games?.[id].hostName && (
+                <small>
+                  {games[id].locked ? "Requiert " : "Hôte · "}
+                  {games[id].hostName}
+                </small>
+              )}
             </div>
             <ChevronRight />
           </div>
         </Link>
       ))}
-      {all &&
-        (["J05", "J06", "J07", "J08"] as const).map((id) => (
-          <article className="game upcoming" key={id}>
-            <div className="caption">
-              <div>
-                <strong>{fr[id]}</strong>
-                <small>À venir</small>
-              </div>
-              <LockKeyhole size={18} />
-            </div>
-          </article>
-        ))}
     </div>
   );
 }
@@ -240,9 +245,9 @@ function App() {
           </Link>
         </header>
         <div role="status">{busy ? "Chargement…" : message}</div>
-        {view?.pending && game !== "J03" && (
-          <Link className="resume" to="/games/J03">
-            Reprendre Carte supérieure · Choix en attente <ArrowRight />
+        {view?.pendingGame && game !== view.pendingGame && (
+          <Link className="resume" to={"/games/" + view.pendingGame}>
+            Reprendre {fr[view.pendingGame]} · Choix en attente <ArrowRight />
           </Link>
         )}
         {path === "/" ? (

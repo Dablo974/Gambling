@@ -208,7 +208,12 @@ function description(m: Member, index: number) {
       amount(l.capacity)
     );
   if ("bets" in l)
-    return "Mises de Triple Dice · " + l.bets.map(amount).join(" / ");
+    return (
+      "Mises de " +
+      name(m.gameId ?? "") +
+      " · " +
+      l.bets.map(amount).join(" / ")
+    );
   return l.modifiers.map((id) => effects[id]).join(" ");
 }
 export function Detail({ m, disabled, execute }: { m: Member } & Props) {
@@ -223,8 +228,10 @@ export function Detail({ m, disabled, execute }: { m: Member } & Props) {
           <h3>{m.level ? "Niveau " + m.level + " sur 5" : "À découvrir"}</h3>
           <p>{description(m, Math.max(0, m.level - 1))}</p>
           {m.gameId && (
-            <Link to="/games/J04">
-              {m.level ? "Jouer à Triple Dice" : "Déverrouille Triple Dice"}
+            <Link to={"/games/" + m.gameId}>
+              {m.level
+                ? "Jouer à " + fr[m.gameId]
+                : "Déverrouille " + fr[m.gameId]}
             </Link>
           )}
           {m.compatibleGames.length > 0 && (

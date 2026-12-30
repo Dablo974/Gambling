@@ -28,3 +28,11 @@
 - Quatre communes supplémentaires portent le total à cinq. Les nouvelles communes commencent inactives. Le revenu est projeté à la lecture, puis recalculé dans la commande de collecte, de déplacement ou d’amélioration. Seules les communes déplacées changent d’origine temporelle lors d’une modification des postes. L’interface actualise les stocks toutes les 15 secondes et au retour sur l’onglet.
 - Les personnages adultes ont des portraits SVG de substitution dessinés localement. Les mêmes cinq contenus provisoires sont déclinés par personnage. Les niveaux 1, 2 et 5 ouvrent des tenues, le niveau 3 une illustration et le niveau 4 un court dialogue. Les effets des supports restent identiques aux cinq niveaux en attendant l’équilibrage.
 - Le format v1 accepte les anciennes sauvegardes. Une tenue sélectionnée doit être un contenu accessible du personnage. Pendant une donne en attente, les commandes de progression sont refusées. Aucun achat en argent réel.
+
+## Jalon 4
+
+- Les 17 nouveaux supports adultes et les quatre nouvelles hôtes ont des noms provisoires. Chaque effet a un support dédié. Les taux par rareté sont inchangés. Chaque légendaire a un poids de 1 sur 5 dans les 3 % de cette rareté.
+- La roue présente 20 secteurs égaux dans un ordre fixe défini en JSON. Le repère indique le secteur retenu après relance. W03 consulte la valeur de ce secteur avant transformation et avant les primes. W02 et H04 lisent le multiplicateur courant.
+- N01 modifie seulement la distance effective. Une distance corrigée à zéro déclenche N04. Une prédiction gagnante de Pile ou face est également éligible.
+- La permutation des coffres, les indices déjà tentés et le générateur sont enregistrés avec le débit. H03 utilise le générateur repris après le choix. Seuls les indices autorisés sont projetés avant ouverture. Comme pour J03, un changement incompatible des règles bloque la reprise.
+- Pour P05, deux rangs voisins ont une différence numérique de 1, avec as à 14. La suite A–2–3 est reconnue séparément au classement. P02 utilise la carte suivante du paquet mélangé. P03 et P05 ne réécrivent jamais les cartes physiques.
