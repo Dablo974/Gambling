@@ -10,7 +10,7 @@
     { "copies": 3, "cost": 150000 },
     { "copies": 4, "cost": 500000 }
   ],
-  "games": ["J01", "J02", "J03", "J04"],
+  "games": ["J01", "J02", "J03", "J04", "J05", "J06", "J07", "J08"],
   "starterBets": [1000, 2500, 5000],
   "characters": [
     {
@@ -332,6 +332,241 @@
         { "income": 17500, "capacity": 35000, "intervalMs": 21600000 },
         { "income": 20000, "capacity": 40000, "intervalMs": 21600000 }
       ]
+    },
+    {
+      "id": "opale",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["W01"] },
+        { "modifiers": ["W01"] },
+        { "modifiers": ["W01"] },
+        { "modifiers": ["W01"] },
+        { "modifiers": ["W01"] }
+      ]
+    },
+    {
+      "id": "astrid",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["W02"] },
+        { "modifiers": ["W02"] },
+        { "modifiers": ["W02"] },
+        { "modifiers": ["W02"] },
+        { "modifiers": ["W02"] }
+      ]
+    },
+    {
+      "id": "clea",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["W03"] },
+        { "modifiers": ["W03"] },
+        { "modifiers": ["W03"] },
+        { "modifiers": ["W03"] },
+        { "modifiers": ["W03"] }
+      ]
+    },
+    {
+      "id": "alix",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["W04"] },
+        { "modifiers": ["W04"] },
+        { "modifiers": ["W04"] },
+        { "modifiers": ["W04"] },
+        { "modifiers": ["W04"] }
+      ]
+    },
+    {
+      "id": "ines",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["N01"] },
+        { "modifiers": ["N01"] },
+        { "modifiers": ["N01"] },
+        { "modifiers": ["N01"] },
+        { "modifiers": ["N01"] }
+      ]
+    },
+    {
+      "id": "diana",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["N02"] },
+        { "modifiers": ["N02"] },
+        { "modifiers": ["N02"] },
+        { "modifiers": ["N02"] },
+        { "modifiers": ["N02"] }
+      ]
+    },
+    {
+      "id": "neve",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["N03"] },
+        { "modifiers": ["N03"] },
+        { "modifiers": ["N03"] },
+        { "modifiers": ["N03"] },
+        { "modifiers": ["N03"] }
+      ]
+    },
+    {
+      "id": "vega",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["N04"] },
+        { "modifiers": ["N04"] },
+        { "modifiers": ["N04"] },
+        { "modifiers": ["N04"] },
+        { "modifiers": ["N04"] }
+      ]
+    },
+    {
+      "id": "esme",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["H01"] },
+        { "modifiers": ["H01"] },
+        { "modifiers": ["H01"] },
+        { "modifiers": ["H01"] },
+        { "modifiers": ["H01"] }
+      ]
+    },
+    {
+      "id": "hazel",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["H02"] },
+        { "modifiers": ["H02"] },
+        { "modifiers": ["H02"] },
+        { "modifiers": ["H02"] },
+        { "modifiers": ["H02"] }
+      ]
+    },
+    {
+      "id": "gaia",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["H03"] },
+        { "modifiers": ["H03"] },
+        { "modifiers": ["H03"] },
+        { "modifiers": ["H03"] },
+        { "modifiers": ["H03"] }
+      ]
+    },
+    {
+      "id": "bella",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["H04"] },
+        { "modifiers": ["H04"] },
+        { "modifiers": ["H04"] },
+        { "modifiers": ["H04"] },
+        { "modifiers": ["H04"] }
+      ]
+    },
+    {
+      "id": "florae",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["P01"] },
+        { "modifiers": ["P01"] },
+        { "modifiers": ["P01"] },
+        { "modifiers": ["P01"] },
+        { "modifiers": ["P01"] }
+      ]
+    },
+    {
+      "id": "sana",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["P02"] },
+        { "modifiers": ["P02"] },
+        { "modifiers": ["P02"] },
+        { "modifiers": ["P02"] },
+        { "modifiers": ["P02"] }
+      ]
+    },
+    {
+      "id": "adele",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["P03"] },
+        { "modifiers": ["P03"] },
+        { "modifiers": ["P03"] },
+        { "modifiers": ["P03"] },
+        { "modifiers": ["P03"] }
+      ]
+    },
+    {
+      "id": "naomi",
+      "rarity": "rare",
+      "levels": [
+        { "modifiers": ["P04"] },
+        { "modifiers": ["P04"] },
+        { "modifiers": ["P04"] },
+        { "modifiers": ["P04"] },
+        { "modifiers": ["P04"] }
+      ]
+    },
+    {
+      "id": "yara",
+      "rarity": "epic",
+      "levels": [
+        { "modifiers": ["P05"] },
+        { "modifiers": ["P05"] },
+        { "modifiers": ["P05"] },
+        { "modifiers": ["P05"] },
+        { "modifiers": ["P05"] }
+      ]
+    },
+    {
+      "id": "aurora",
+      "rarity": "legendary",
+      "levels": [
+        { "bets": [1000, 2500, 5000] },
+        { "bets": [2500, 5000, 10000] },
+        { "bets": [5000, 10000, 25000] },
+        { "bets": [10000, 25000, 50000] },
+        { "bets": [25000, 50000, 100000] }
+      ],
+      "gameId": "J05"
+    },
+    {
+      "id": "lyra",
+      "rarity": "legendary",
+      "levels": [
+        { "bets": [1000, 2500, 5000] },
+        { "bets": [2500, 5000, 10000] },
+        { "bets": [5000, 10000, 25000] },
+        { "bets": [10000, 25000, 50000] },
+        { "bets": [25000, 50000, 100000] }
+      ],
+      "gameId": "J06"
+    },
+    {
+      "id": "calista",
+      "rarity": "legendary",
+      "levels": [
+        { "bets": [1000, 2500, 5000] },
+        { "bets": [2500, 5000, 10000] },
+        { "bets": [5000, 10000, 25000] },
+        { "bets": [10000, 25000, 50000] },
+        { "bets": [25000, 50000, 100000] }
+      ],
+      "gameId": "J07"
+    },
+    {
+      "id": "bianca",
+      "rarity": "legendary",
+      "levels": [
+        { "bets": [1000, 2500, 5000] },
+        { "bets": [2500, 5000, 10000] },
+        { "bets": [5000, 10000, 25000] },
+        { "bets": [10000, 25000, 50000] },
+        { "bets": [25000, 50000, 100000] }
+      ],
+      "gameId": "J08"
     }
   ],
   "banner": {
@@ -366,7 +601,28 @@
       { "id": "ambre", "weight": 1 },
       { "id": "celia", "weight": 1 },
       { "id": "rose", "weight": 1 },
-      { "id": "jadeite", "weight": 1 }
+      { "id": "jadeite", "weight": 1 },
+      { "id": "opale", "weight": 1 },
+      { "id": "astrid", "weight": 1 },
+      { "id": "clea", "weight": 1 },
+      { "id": "alix", "weight": 1 },
+      { "id": "ines", "weight": 1 },
+      { "id": "diana", "weight": 1 },
+      { "id": "neve", "weight": 1 },
+      { "id": "vega", "weight": 1 },
+      { "id": "esme", "weight": 1 },
+      { "id": "hazel", "weight": 1 },
+      { "id": "gaia", "weight": 1 },
+      { "id": "bella", "weight": 1 },
+      { "id": "florae", "weight": 1 },
+      { "id": "sana", "weight": 1 },
+      { "id": "adele", "weight": 1 },
+      { "id": "naomi", "weight": 1 },
+      { "id": "yara", "weight": 1 },
+      { "id": "aurora", "weight": 1 },
+      { "id": "lyra", "weight": 1 },
+      { "id": "calista", "weight": 1 },
+      { "id": "bianca", "weight": 1 }
     ]
   },
   "content": [

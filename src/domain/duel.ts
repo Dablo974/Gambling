@@ -1,3 +1,4 @@
+import rules4 from "../data/legendary.json";
 import { z } from "zod";
 import rules from "../data/duel.json";
 import type { Rng } from "./random";
@@ -25,6 +26,23 @@ export const duelRules = z
   })
   .parse(rules);
 const phaseById = {
+  W01: "reroll",
+  W02: "reward",
+  W03: "reward",
+  W04: "transform",
+  N01: "transform",
+  N02: "reroll",
+  N03: "reward",
+  N04: "reward",
+  H01: "reveal",
+  H02: "reveal",
+  H03: "transform",
+  H04: "reward",
+  P01: "reward",
+  P02: "reroll",
+  P03: "transform",
+  P04: "reward",
+  P05: "transform",
   C01: "reroll",
   C02: "reward",
   C03: "reward",
@@ -57,6 +75,22 @@ function phaseByIdKeys() {
 }
 export type DuelEffect = keyof typeof phaseById;
 export const games = {
+  J05: {
+    tags: ["WHEEL", "MULTIPLIER", "REWARD"],
+    capabilities: ["SECTOR", "PAYOUT"],
+  },
+  J06: {
+    tags: ["NUMBER", "PREDICTION", "REWARD"],
+    capabilities: ["DISTANCE", "PAYOUT"],
+  },
+  J07: {
+    tags: ["CHOICE", "REVEAL", "MULTIPLIER", "REWARD"],
+    capabilities: ["EMPTY_OPTION", "BEST_OPTION", "THREE_OPTIONS", "PAYOUT"],
+  },
+  J08: {
+    tags: ["CARDS", "CARD_COMBINATION", "SCORE", "REWARD"],
+    capabilities: ["THREE_CARDS", "CATEGORY", "PAYOUT"],
+  },
   J02: {
     tags: ["COIN", "PREDICTION", "REWARD"],
     capabilities: ["COIN_SIDE", "PAYOUT"],
@@ -76,6 +110,23 @@ export const games = {
   },
 };
 const requirement: Record<DuelEffect, [string, string]> = {
+  W01: ["WHEEL", "SECTOR"],
+  W02: ["MULTIPLIER", "PAYOUT"],
+  W03: ["WHEEL", "SECTOR"],
+  W04: ["WHEEL", "SECTOR"],
+  N01: ["NUMBER", "DISTANCE"],
+  N02: ["NUMBER", "DISTANCE"],
+  N03: ["NUMBER", "DISTANCE"],
+  N04: ["PREDICTION", "PAYOUT"],
+  H01: ["CHOICE", "EMPTY_OPTION"],
+  H02: ["CHOICE", "BEST_OPTION"],
+  H03: ["CHOICE", "THREE_OPTIONS"],
+  H04: ["MULTIPLIER", "PAYOUT"],
+  P01: ["CARD_COMBINATION", "CATEGORY"],
+  P02: ["CARDS", "THREE_CARDS"],
+  P03: ["CARD_COMBINATION", "CATEGORY"],
+  P04: ["CARD_COMBINATION", "CATEGORY"],
+  P05: ["CARDS", "THREE_CARDS"],
   C01: ["COIN", "COIN_SIDE"],
   C02: ["COIN", "COIN_SIDE"],
   C03: ["COIN", "COIN_SIDE"],
@@ -108,7 +159,10 @@ export function compatible(
   return (
     game.tags.includes(tag) &&
     game.capabilities.includes(cap) &&
-    (id !== "D03" || game.tags.includes("DICE"))
+    (id !== "D03" || game.tags.includes("DICE")) &&
+    (id !== "N01" || game.tags.includes("PREDICTION")) &&
+    (id !== "H03" || game.tags.includes("MULTIPLIER")) &&
+    (!["H01", "H02"].includes(id) || game.tags.includes("REVEAL"))
   );
 }
 export const duelResult = z.strictObject({
@@ -199,6 +253,7 @@ export function reward(
   rng: Pick<Rng, "chance">,
   prediction?: string,
   correct = false,
+  context: { distance?: number; category?: string; sector?: number } = {},
 ) {
   const r = duelRules;
   let value = 0n,
@@ -212,6 +267,30 @@ export function reward(
   function apply(id: DuelEffect): Status {
     const unit = 10n ** BigInt(places);
     switch (id) {
+      case "W02":
+      case "W03":
+      case "N03":
+      case "N04":
+      case "H04":
+      case "P01":
+      case "P04": {
+        const { J05: w, J06: n, J07: h, J08: p } = rules4;
+        const bonus = {
+          W02: value * 2n === unit ? w.W02 : 0,
+          W03: (context.sector ?? 0) >= 30000 ? w.W03 : 0,
+          N03: context.distance === 1 ? n.N03 : 0,
+          N04: correct ? n.N04 : 0,
+          H04: value * 100n === 105n * unit ? h.H04 : 0,
+          P01: context.category === "pair" ? p.P01 : 0,
+          P04:
+            context.category === "straight" || context.category === "royal"
+              ? p.P04
+              : 0,
+        }[id];
+        if (!bonus) return "ineligible";
+        value += (unit * BigInt(bonus)) / 10000n;
+        break;
+      }
       case "C02":
       case "C03":
         if (prediction !== (id === "C02" ? "pile" : "face") || !correct)

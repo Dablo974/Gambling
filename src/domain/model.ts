@@ -1,3 +1,10 @@
+import {
+  wheelResult,
+  numberResult,
+  chestResult,
+  pokerResult,
+  chestSchema,
+} from "./legendary";
 import { coinResult, cardResult, tripleResult, dealSchema } from "./tables";
 import { z } from "zod";
 import { compatible, games, duelResult, effectSchema } from "./duel";
@@ -14,7 +21,8 @@ const id = z
   .string()
   .regex(/^[a-z]+$/)
   .refine((k) => Object.hasOwn(fr, k));
-const game = z.enum(["J01", "J02", "J03", "J04"]);
+const hosts = z.enum(["J04", "J05", "J06", "J07", "J08"]);
+const game = z.enum(["J01", "J02", "J03", ...hosts.options]);
 const rarity = z.enum(["common", "rare", "epic", "legendary"]);
 const character = z.discriminatedUnion("rarity", [
   z.strictObject({
@@ -46,7 +54,7 @@ const character = z.discriminatedUnion("rarity", [
   z.strictObject({
     id,
     rarity: z.literal("legendary"),
-    gameId: z.literal("J04"),
+    gameId: hosts,
     levels: z.array(z.strictObject({ bets })).length(5),
   }),
 ]);
@@ -58,7 +66,7 @@ export const catalogSchema = z
     slots: positive,
     starter: z.array(id).length(3).refine(unique),
     starterBets: bets,
-    games: z.array(game).length(4).refine(unique),
+    games: z.array(game).length(8).refine(unique),
     characters: z.array(character),
     content: z
       .array(
@@ -91,6 +99,11 @@ export const catalogSchema = z
       pool = c.banner.pool.map((x) => x.id);
     return (
       unique(ids) &&
+      hosts.options.every(
+        (g) =>
+          c.characters.filter((x) => x.rarity === "legendary" && x.gameId === g)
+            .length === 1,
+      ) &&
       unique(pool) &&
       c.banner.pool.reduce((n, x) => n + x.weight, 0) <= 2 ** 32 &&
       pool.every((x) => ids.includes(x)) &&
@@ -137,13 +150,16 @@ const baseRound = z.strictObject({
   gross: money,
   net: z.int(),
 });
-export const pendingSchema = baseRound
-  .pick({ id: true, supportIds: true, wager: true })
-  .extend({ gameId: z.literal("J03"), deal: dealSchema })
+const pendingBase = baseRound.pick({ id: true, supportIds: true, wager: true });
+export const pendingSchema = z
+  .discriminatedUnion("gameId", [
+    pendingBase.extend({ gameId: z.literal("J03"), deal: dealSchema }),
+    pendingBase.extend({ gameId: z.literal("J07"), deal: chestSchema }),
+  ])
   .refine(
     (p) =>
-      catalog.starterBets.includes(p.wager) &&
-      p.supportIds.length === p.deal.slots.length,
+      p.supportIds.length === p.deal.slots.length &&
+      (p.gameId === "J07" || catalog.starterBets.includes(p.wager)),
   );
 export type Pending = z.infer<typeof pendingSchema>;
 export const roundSchema = z
@@ -152,12 +168,17 @@ export const roundSchema = z
     baseRound.extend({ gameId: z.literal("J02"), result: coinResult }),
     baseRound.extend({ gameId: z.literal("J03"), result: cardResult }),
     baseRound.extend({ gameId: z.literal("J04"), result: tripleResult }),
+    baseRound.extend({ gameId: z.literal("J05"), result: wheelResult }),
+    baseRound.extend({ gameId: z.literal("J06"), result: numberResult }),
+    baseRound.extend({ gameId: z.literal("J07"), result: chestResult }),
+    baseRound.extend({ gameId: z.literal("J08"), result: pokerResult }),
   ])
   .refine((r) =>
-    r.gameId === "J04"
+    hosts.safeParse(r.gameId).success
       ? catalog.characters.some(
           (c) =>
             c.rarity === "legendary" &&
+            c.gameId === r.gameId &&
             c.levels.some((l) => l.bets.includes(r.wager)),
         )
       : catalog.starterBets.includes(r.wager),
@@ -195,6 +216,19 @@ export const saveSchema = z
     updatedAtMs: nat,
   })
   .refine((s) => {
+    const pending = s.pendingRound;
+    if (
+      pending?.gameId === "J07" &&
+      !catalog.characters.some(
+        (c) =>
+          c.rarity === "legendary" &&
+          c.gameId === "J07" &&
+          c.levels[(s.owned[c.id]?.level ?? 0) - 1]?.bets.includes(
+            pending.wager,
+          ),
+      )
+    )
+      return false;
     const find = (k: string) => catalog.characters.find((x) => x.id === k);
     return (
       catalog.starter.every((k) => Object.hasOwn(s.owned, k)) &&
@@ -209,7 +243,7 @@ export const saveSchema = z
       (!s.pendingRound ||
         (s.pendingRound.deal.rngState === s.rngState &&
           JSON.stringify(s.pendingRound.supportIds) ===
-            JSON.stringify(s.teams.J03) &&
+            JSON.stringify(s.teams[s.pendingRound.gameId]) &&
           s.lastCommandIds.includes(s.pendingRound.id) &&
           !s.recentResults.some((r) => r.id === s.pendingRound?.id) &&
           s.pendingRound.supportIds.every((id, i) => {
@@ -221,7 +255,7 @@ export const saveSchema = z
               (c.rarity === "rare" || c.rarity === "epic") &&
               JSON.stringify(
                 c.levels[owned.level - 1]?.modifiers.filter((m) =>
-                  compatible(m, games.J03),
+                  compatible(m, games[pending?.gameId ?? "J03"]),
                 ),
               ) === JSON.stringify(s.pendingRound?.deal.slots[i])
             );

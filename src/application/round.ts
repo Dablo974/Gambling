@@ -1,4 +1,13 @@
 import {
+  wheel,
+  mystery,
+  hide,
+  clues,
+  openChest,
+  poker,
+  target,
+} from "@/domain/legendary";
+import {
   flip,
   triple,
   deal,
@@ -35,7 +44,7 @@ export function trackCommand(s: Save, id: string) {
 
 export type StartRound = {
   gameId: Game;
-  prediction?: Side;
+  prediction?: Side | number;
   commandId: string;
   expectedRevision: number;
   wager: number;
@@ -72,7 +81,9 @@ export function publicDeal(p: Pending) {
     id: p.id,
     wager: p.wager,
     supportIds: p.supportIds,
-    ...visibleCards(p.deal),
+    ...(p.gameId === "J03"
+      ? visibleCards(p.deal)
+      : { host: "", options: clues(p.deal) }),
   };
 }
 export type Open = ReturnType<typeof publicDeal>;
@@ -88,7 +99,8 @@ export function project(s: Save, gameId: Game) {
   const last = [...s.recentResults].reverse().find((r) => r.gameId === gameId);
   return {
     gameId,
-    locked: gameId === "J04" && !level,
+    hostName: host ? fr[host.id as keyof typeof fr] : undefined,
+    locked: !!host && !level,
     team: s.teams[gameId] ?? [],
     supports: supports(s, gameId),
     last,
@@ -104,6 +116,10 @@ function finish(
   wager: number,
   supportIds: string[],
   result:
+    | ReturnType<typeof wheel>
+    | ReturnType<typeof mystery>
+    | ReturnType<typeof openChest>
+    | ReturnType<typeof poker>
     | ReturnType<typeof flip>
     | ReturnType<typeof triple>
     | ReturnType<typeof chooseCard>
@@ -140,7 +156,8 @@ export function complete(
   choice: number,
   practice: boolean,
 ) {
-  if (choice !== 0 && choice !== 1) throw new RoundError("Carte inconnue.");
+  if (choice !== 0 && choice !== 1 && !(p.gameId === "J07" && choice === 2))
+    throw new RoundError("Choix inconnu.");
   const rng = new Random(p.deal.rngState);
   return finish(
     s,
@@ -149,7 +166,9 @@ export function complete(
     p.gameId,
     p.wager,
     p.supportIds,
-    chooseCard(rng, p.deal, choice),
+    p.gameId === "J07"
+      ? openChest(rng, p.deal, choice)
+      : chooseCard(rng, p.deal, choice === 1 ? 1 : 0),
     rng,
     true,
   );
@@ -163,9 +182,10 @@ export function settle(
   if (!catalog.games.includes(gameId) || typeof practice !== "boolean")
     throw new RoundError("Jeu invalide.");
   if (!practice && s.pendingRound)
-    throw new RoundError("Terminez d’abord votre choix de carte.");
+    throw new RoundError("Terminez d’abord votre choix.");
   const view = project(s, gameId);
-  if (view.locked && !practice) throw new RoundError("Mira est requise.");
+  if (view.locked && !practice)
+    throw new RoundError(view.hostName + " est requise.");
   if (!view.bets.some((b) => b.wager === wager))
     throw new RoundError("Mise invalide.");
   if (!practice && s.balance < wager)
@@ -178,13 +198,13 @@ export function settle(
     return member.effects;
   });
   const rng = new Random(practice ? seed() : (s.rngState ?? seed()));
-  if (gameId === "J03") {
+  if (gameId === "J03" || gameId === "J07") {
     const pending = pendingSchema.parse({
       gameId,
       id: commandId,
       supportIds,
       wager,
-      deal: deal(rng, slots),
+      deal: gameId === "J03" ? deal(rng, slots) : hide(rng, slots),
     });
     if (practice) return { pending };
     return {
@@ -194,7 +214,7 @@ export function settle(
         pendingRound: pending,
         balance: change(s.balance, -wager),
         rngState: rng.state,
-        teams: { ...s.teams, J03: supportIds },
+        teams: { ...s.teams, [gameId]: supportIds },
         lastCommandIds: trackCommand(s, commandId),
       },
     };
@@ -204,6 +224,12 @@ export function settle(
       ? games.J01.resolve(rng, slots)
       : gameId === "J02"
         ? flip(rng, slots, side.parse(command.prediction))
-        : triple(rng, slots);
+        : gameId === "J04"
+          ? triple(rng, slots)
+          : gameId === "J05"
+            ? wheel(rng, slots)
+            : gameId === "J06"
+              ? mystery(rng, slots, target.parse(command.prediction))
+              : poker(rng, slots);
   return finish(s, practice, commandId, gameId, wager, supportIds, result, rng);
 }

@@ -52,7 +52,7 @@ export class Session {
       if (
         s.pendingRound?.id === command.commandId &&
         !command.practice &&
-        command.gameId === "J03" &&
+        command.gameId === s.pendingRound.gameId &&
         s.pendingRound.wager === command.wager &&
         JSON.stringify(s.pendingRound.supportIds) ===
           JSON.stringify(command.supportIds)
@@ -63,7 +63,7 @@ export class Session {
         previous &&
         !command.practice &&
         previous.gameId === command.gameId &&
-        (previous.gameId !== "J02" ||
+        ((previous.gameId !== "J02" && previous.gameId !== "J06") ||
           previous.result.prediction === command.prediction) &&
         previous.wager === command.wager &&
         JSON.stringify(previous.supportIds) ===
@@ -97,12 +97,17 @@ export class Session {
     return {
       revision: s.revision,
       collection: collection(s, this.clock.nowMs()),
+      pendingGame: s.pendingRound?.gameId,
       pending: s.pendingRound ? publicDeal(s.pendingRound) : undefined,
       games: {
         J01: project(s, "J01"),
         J02: project(s, "J02"),
         J03: project(s, "J03"),
         J04: project(s, "J04"),
+        J05: project(s, "J05"),
+        J06: project(s, "J06"),
+        J07: project(s, "J07"),
+        J08: project(s, "J08"),
       },
       wallet: new Intl.NumberFormat("fr-FR", {
         minimumFractionDigits: 2,
@@ -131,7 +136,7 @@ export class Session {
     const save = this.validate(text);
     return this.repo.load().then((current) => {
       if (current?.pendingRound)
-        throw new RoundError("Terminez d’abord votre choix de carte.");
+        throw new RoundError("Terminez d’abord votre choix en attente.");
       return this.write(save, revision);
     });
   }

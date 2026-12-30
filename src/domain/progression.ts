@@ -66,7 +66,11 @@ export function progress(
   seed: () => number,
 ) {
   if (source.pendingRound)
-    throw new ProgressError("Terminez d’abord votre choix de carte.");
+    throw new ProgressError(
+      "Terminez d’abord votre choix de " +
+        (source.pendingRound.gameId === "J07" ? "coffre" : "carte") +
+        ".",
+    );
   const s = structuredClone(source),
     drops: Drop[] = [];
   let collected = 0;

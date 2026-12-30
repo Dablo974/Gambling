@@ -5,7 +5,7 @@ import { initial, saveSchema } from "@/domain/model";
 import { progress, collection, draw } from "@/domain/progression";
 const clock = { nowMs: () => 0 },
   hour = 3600000,
-  seed = () => 2089;
+  seed = () => 13143;
 const fresh = () => initial(clock);
 const single = { type: "pull", count: 1 } as const;
 it("conserve les reçus de partie après cent actions de progression", async () => {

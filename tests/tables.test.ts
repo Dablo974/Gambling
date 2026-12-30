@@ -201,7 +201,8 @@ it("reprend le tirage privé et règle une seule fois après choix", async () =>
   const after = await store.load(),
     round = after?.recentResults[0];
   if (round?.gameId !== "J03") throw Error();
-  expect(round.result.cards).toEqual(before?.pendingRound?.deal.cards);
+  if (before?.pendingRound?.gameId !== "J03") throw Error();
+  expect(round.result.cards).toEqual(before.pendingRound.deal.cards);
   expect(after?.balance).toBe(47500 + round.gross);
   await expect(reload.choose("capture", 0, 2)).rejects.toThrow();
   expect(await store.load()).toEqual(after);
