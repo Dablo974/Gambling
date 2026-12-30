@@ -1,0 +1,13 @@
+{
+  "sides": 6,
+  "payoutBps": { "loss": 0, "draw": 10000, "win": 20500 },
+  "D01": { "when": 1, "to": 2 },
+  "D02": { "maximum": 2, "chance": 2000 },
+  "D03": { "minimum": 5, "chance": 2500 },
+  "D04": { "chance": 1500 },
+  "G01": { "refund": 1000 },
+  "G02": { "bonus": 500 },
+  "G03": { "chance": 1000 },
+  "G04": { "chance": 2500, "returnBps": 12000 },
+  "G05": { "changes": 2, "extra": 1000 }
+}

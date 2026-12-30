@@ -5,4 +5,9 @@
 - Schéma v1 strict. Champs de parties et tenues non implémentés refusés ou vides. Aucune migration nécessaire pour cette première version. Une version inconnue ou illisible bloque les écritures. La copie précédente reste téléchargeable séparément. Pas de restauration automatique.
 - Stockage via idb, CAS dans une transaction unique. La révision locale prévaut sur celle du fichier importé. BroadcastChannel informe les autres onglets, le CAS fonctionne indépendamment.
 - Centimes bornés dans economy.json. Multiplication par fractions décimales exactes puis arrondi half-up. SplitMix32 à compteur entier non signé, rejet du biais de modulo et Fisher–Yates. Seed de production via Web Crypto pour les futurs rounds, horloge fournie à la session. Aucun tirage économique au jalon 0.
-- HashRouter et base relative pour hébergement statique. CSS global pour le shell. Port 4189 réservé aux tests du build.
+- HashRouter et base relative pour hébergement statique. CSS global pour le shell. Port 4190 réservé aux tests du build.
+
+## Jalon 1
+
+- Pour G05, une relance qui laisse le dé inchangé ne compte pas comme modification matérielle. D04 modifie la classification uniquement. Chaque changement de valeur est compté, même si deux effets successifs touchent le même dé.
+- Le moteur reçoit les effets par emplacement et produit le multiplicateur décimal exact. Le portefeuille reste responsable de l’arrondi au versement.

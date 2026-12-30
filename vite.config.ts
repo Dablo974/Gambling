@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import "./src/domain/model";
+import "./src/domain/duel";
 import { fileURLToPath } from "node:url";
 export default defineConfig({
   base: "./",

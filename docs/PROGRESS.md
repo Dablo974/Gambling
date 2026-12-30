@@ -26,8 +26,10 @@ Captures test-results/hall-{360,768,1440,1920}.png. Aucun débordement horizonta
 
 Connexion locale bloquée dans le bac à sable, puis verrou esbuild du premier aperçu résolu en arrêtant ce serveur. Tests réussis hors bac à sable sur le port 4190. ESLint 9 signalé en fin de support, deux annotations Zod ignorées par Rollup. CI Linux configurée mais non exécutée ici. Pas de simulation statistique ni de moteur de partie à ce stade.
 
-## Prochain jalon
+## Jalon 1 en cours — moteur du duel
 
-- [ ] J01 Duel de dés, phases, mises, règlement atomique, entraînement et journal public.
-- [ ] D01–D04 et G01–G05, composition et ordre des supports.
-- [ ] Vérifier les 36 issues, les espérances de référence et le parcours complet avec rechargement.
+- [x] Résolution pure J01 avec RNG injecté, phases ordonnées, neuf effets et trace des tentatives. Paramètres dans src/data/duel.json.
+- [x] Tests sur les 36 couples de dés. Retours bruts moyens de 1,020833… sans support, 1,077777… avec D01 et 1,14 avec D01/G01/G02. Ordre, relance sans récursion, égalité et échec vérifiés.
+- [x] npm run typecheck, npm run lint, npm test (10/10) et npm run build réussis. Parcours navigateur inchangés, Playwright non relancé pour cette étape.
+- [ ] Raccorder le moteur aux commandes, aux personnages et au plateau. Le duel reste inaccessible depuis le hall à ce stade.
+- [ ] Mises, règlement atomique, entraînement, composition, journal public et parcours complet avec rechargement.
