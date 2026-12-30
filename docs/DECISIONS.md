@@ -36,3 +36,9 @@
 - N01 modifie seulement la distance effective. Une distance corrigée à zéro déclenche N04. Une prédiction gagnante de Pile ou face est également éligible.
 - La permutation des coffres, les indices déjà tentés et le générateur sont enregistrés avec le débit. H03 utilise le générateur repris après le choix. Seuls les indices autorisés sont projetés avant ouverture. Comme pour J03, un changement incompatible des règles bloque la reprise.
 - Pour P05, deux rangs voisins ont une différence numérique de 1, avec as à 14. La suite A–2–3 est reconnue séparément au classement. P02 utilise la carte suivante du paquet mélangé. P03 et P05 ne réécrivent jamais les cartes physiques.
+
+## Jalon 5 — Simulation
+
+Le simulateur rejoue les choix du RNG dans le moteur, sans importer React ni ouvrir une sauvegarde. J03 regroupe les couleurs équivalentes avec les poids du tirage sans remise. J08 énumère 22 100 mains, sauf avec P02 (carte supplémentaire) ou P05 (ordre en cas d’égalité), où le calcul utilise Monte Carlo. Toute nouvelle règle sensible aux couleurs ou à l’ordre devra réexaminer ces réductions.
+
+La politique optimal suit les indices publics de la référence. Elle ne recherche pas une stratégie globale de progression. Le mode wallet applique le règlement à mise constante. La durée conventionnelle de cinq secondes par partie est configurable et ne représente pas une mesure de temps utilisateur.

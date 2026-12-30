@@ -38,7 +38,7 @@ npm run simulate
 npm run preview
 ```
 
-Playwright utilise Edge s’il est installé au chemin Windows standard, sinon installer Chromium comme indiqué. Les tests lancent leur propre aperçu sur le port 4190 et écrivent les captures dans test-results/. La commande simulate reste un diagnostic déterministe du catalogue et du générateur. Les espérances du duel sont vérifiées par npm test.
+Playwright utilise Edge s’il est installé au chemin Windows standard, sinon installer Chromium comme indiqué. Les tests lancent leur propre aperçu sur le port 4190 et écrivent les captures dans test-results/. Le [simulateur](docs/SIMULATEUR.md) compare les rendements des huit jeux et exporte les résultats en JSON ou CSV. Exemple avec deux supports ordonnés via `npm run simulate -- --game J04 --supports T01,T02`.
 
 Le build produit dist/ à servir tel quel en HTTP local ou HTTPS, y compris sous un sous-répertoire. Routage par fragment, sans réécriture serveur. Aucun service distant nécessaire au jeu.
 

@@ -104,3 +104,12 @@ Les tenues, illustrations et dialogues restent des exemples partagés. Les valeu
 - [x] npm run test:e2e, 22/22 sur Edge en 24 s. Vérification des quatre largeurs et de la reprise du troisième coffre après rechargement. Captures catalogue, roue, nombre, coffres et poker dans test-results/. Revue visuelle mobile, tablette et bureau.
 
 Les nouveaux noms et portraits restent provisoires. N01 conserve les valeurs de MINIGAMES malgré son rendement élevé. Après validation, jalon 5 pour le simulateur, les statistiques et les exports JSON/CSV.
+
+## Jalon 5 — Simulateur et instrumentation
+
+- [x] scripts/simulate.ts, simulation.ts et enumeration.ts. Huit jeux, équipes ordonnées, niveaux, politiques publiques, distribution exacte ou Monte Carlo, mode wallet et rapports JSON/CSV. Exemples dans SIMULATEUR.md.
+- [x] python scripts/calcul_esperances.py et npm test, 52/52 dont 13 nouveaux tests. Références reproduites à moins de 0,000005. Avec G02 en troisième position, T01 puis T02 rapporte en moyenne 13,8854 % net contre 12,6069 % dans l’ordre inverse. Contrôle de 200 paiements wallet et de la reproductibilité. Le test négatif utilise K01 car T01 est compatible avec le duel.
+- [x] CLI JSON J08 et CSV J04 vérifiées. npm run typecheck, lint et build réussis, deux avertissements Zod connus.
+- [x] Playwright sur Edge, 22/22 en 36,7 s avec --workers=2 après le build. Deux erreurs HTTP lors du premier passage concurrent au build. Garder les étapes séquentielles.
+
+Aucun équilibrage global lancé. Les stratégies de mise et la progression multi-session restent hors périmètre. Après validation, jalon 6 pour l’accessibilité, les assets disponibles et la robustesse de la distribution statique.
