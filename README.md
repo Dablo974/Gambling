@@ -1,6 +1,6 @@
 ﻿# Astra
 
-Prototype local en français. Le jalon 0 permet de créer et conserver une partie, de parcourir le hall et de consulter la collection de démonstration. Les jeux sont annoncés sur leurs fiches.
+Prototype local en français. Dans le hall, choisir **Nouvelle partie**, puis **Duel de dés**. Ajouter Iris et Nora si souhaité, choisir leur ordre, sélectionner une mise et lancer les dés. Le résultat et son journal sont conservés au rechargement. Le mode **Entraînement** reste disponible à solde nul et ne modifie aucune donnée sauvegardée. Les autres jeux sont à venir.
 
 ## Démarrage Windows et Linux
 
@@ -26,7 +26,7 @@ npm run simulate
 npm run preview
 ```
 
-Playwright utilise Edge s’il est installé au chemin Windows standard, sinon installer Chromium comme indiqué. Les tests lancent leur propre aperçu sur le port 4190 et écrivent les captures dans test-results/. La simulation est un diagnostic déterministe du catalogue et du générateur jusqu’à l’arrivée du moteur.
+Playwright utilise Edge s’il est installé au chemin Windows standard, sinon installer Chromium comme indiqué. Les tests lancent leur propre aperçu sur le port 4190 et écrivent les captures dans test-results/. La commande simulate reste un diagnostic déterministe du catalogue et du générateur. Les espérances du duel sont vérifiées par npm test.
 
 Le build produit dist/ à servir tel quel en HTTP local ou HTTPS, y compris sous un sous-répertoire. Routage par fragment, sans réécriture serveur. Aucun service distant nécessaire au jeu.
 

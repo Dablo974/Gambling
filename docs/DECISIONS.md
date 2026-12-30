@@ -11,3 +11,6 @@
 
 - Pour G05, une relance qui laisse le dé inchangé ne compte pas comme modification matérielle. D04 modifie la classification uniquement. Chaque changement de valeur est compté, même si deux effets successifs touchent le même dé.
 - Le moteur reçoit les effets par emplacement et produit le multiplicateur décimal exact. Le portefeuille reste responsable de l’arrondi au versement.
+- J01 est automatique. Le tirage et le règlement ont lieu dans la même commande. Le dépôt valide la révision et écrit ensemble solde, équipe, état RNG, 20 derniers résultats et 100 identifiants de commande. Le premier duel initialise le générateur par Web Crypto. Le format v1 accepte toujours les sauvegardes du jalon 0 sans état RNG.
+- Le mode entraînement copie la sélection au premier essai, puis conserve ses propres réglages en mémoire. Chaque simulation reçoit une graine séparée. Aucun gain ni historique de simulation ne rejoint la sauvegarde.
+- Les deux supports de départ sont disponibles normalement. Les autres effets sont couverts via des fixtures du moteur. La composition et la mise sont mémorisées lors du règlement. Le réglage d’animation du plateau est temporaire et respecte aussi la préférence système.

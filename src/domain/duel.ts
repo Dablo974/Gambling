@@ -35,7 +35,67 @@ const phaseById = {
   G04: "reward",
   G05: "reward",
 } as const;
+export const effectSchema = z.enum(phaseByIdKeys());
+function phaseByIdKeys() {
+  return Object.keys(phaseById).filter((k): k is keyof typeof phaseById =>
+    Object.hasOwn(phaseById, k),
+  );
+}
 export type DuelEffect = keyof typeof phaseById;
+export const games = {
+  J01: {
+    tags: ["DICE", "DUEL", "REWARD"],
+    capabilities: ["PLAYER_DICE", "OPPONENT_DIE", "DUEL_RESULT", "PAYOUT"],
+    resolve: resolveDuel,
+  },
+};
+const requirement: Record<DuelEffect, [string, string]> = {
+  D01: ["DICE", "PLAYER_DICE"],
+  D02: ["DICE", "PLAYER_DICE"],
+  D03: ["DUEL", "OPPONENT_DIE"],
+  D04: ["DUEL", "DUEL_RESULT"],
+  G01: ["REWARD", "PAYOUT"],
+  G02: ["REWARD", "PAYOUT"],
+  G03: ["REWARD", "PAYOUT"],
+  G04: ["REWARD", "PAYOUT"],
+  G05: ["REWARD", "PAYOUT"],
+};
+export function compatible(
+  id: DuelEffect,
+  game: Pick<typeof games.J01, "tags" | "capabilities"> = games.J01,
+) {
+  const [tag, cap] = requirement[id];
+  return (
+    game.tags.includes(tag) &&
+    game.capabilities.includes(cap) &&
+    (id !== "D03" || game.tags.includes("DICE"))
+  );
+}
+export const duelResult = z.strictObject({
+  initial: z.strictObject({ player: die, host: die }),
+  player: die,
+  host: die,
+  outcome: z.enum(["win", "loss", "draw"]),
+  multiplier: z
+    .string()
+    .max(64)
+    .regex(/^\d+(\.\d+)?$/),
+  attempts: z
+    .array(
+      z
+        .strictObject({
+          slot: z.int().min(1).max(3),
+          index: z.int().min(0).max(8),
+          id: effectSchema,
+          phase: z.enum(["reroll", "transform", "evaluation", "reward"]),
+          status: z.enum(["applied", "failed", "ineligible"]),
+          before: z.string().max(64),
+          after: z.string().max(64),
+        })
+        .refine((a) => a.phase === phaseById[a.id]),
+    )
+    .max(27),
+});
 type Phase = (typeof phaseById)[DuelEffect];
 type Outcome = "win" | "loss" | "draw";
 type Status = "ineligible" | "failed" | "applied";

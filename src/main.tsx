@@ -24,11 +24,13 @@ import {
   Spade,
 } from "lucide-react";
 import { Session, Conflict } from "@/application/save";
-import { indexed } from "@/infrastructure/storage";
+import { indexed, seed } from "@/infrastructure/storage";
+import { Duel } from "./Duel";
+import { RoundError } from "./application/round";
 import { catalog } from "@/domain/model";
 import fr from "@/data/fr.json";
 import "./style.css";
-const session = new Session(indexed(), { nowMs: Date.now });
+const session = new Session(indexed(), { nowMs: Date.now }, seed);
 const channel =
   typeof BroadcastChannel === "function" ? new BroadcastChannel("astra") : null;
 type View = Awaited<ReturnType<Session["read"]>>;
@@ -56,19 +58,21 @@ if (channel)
   channel.onmessage = () => {
     if (!useUI.getState().busy) void refresh();
   };
-async function run(action: () => Promise<void>) {
+async function run(action: () => Promise<void>, quiet = false) {
   if (useUI.getState().busy) return;
   update({ busy: true, message: "" });
   try {
     await action();
-    channel?.postMessage("refresh");
-    update({ message: "Sauvegarde enregistrée." });
+    if (!quiet) channel?.postMessage("refresh");
+    update({ message: quiet ? "" : "Sauvegarde enregistrée." });
   } catch (e) {
     update({
       message:
-        e instanceof Conflict
-          ? "Modification dans un autre onglet. Données actualisées."
-          : "Opération refusée. Vérifiez le fichier et le stockage local.",
+        e instanceof RoundError
+          ? e.message
+          : e instanceof Conflict
+            ? "Modification dans un autre onglet. Données actualisées."
+            : "Opération refusée. Vérifiez le fichier et le stockage local.",
     });
   } finally {
     await refresh();
@@ -134,7 +138,9 @@ function Games({ all = false }) {
           <div className="caption">
             <div>
               <strong>{fr[id]}</strong>
-              <small>{titles[i]} · À venir</small>
+              <small>
+                {titles[i]} · {id === "J01" ? "Jouer" : "À venir"}
+              </small>
             </div>
             <ChevronRight />
           </div>
@@ -227,6 +233,36 @@ function App() {
           </>
         ) : path === "/games" ? (
           <Games all />
+        ) : game === "J01" ? (
+          view && !error ? (
+            <Duel
+              key={view.characters.join("-")}
+              view={view}
+              busy={busy}
+              play={(params, done) =>
+                run(async () => {
+                  const result = await session.startRound({
+                    ...params,
+                    gameId: "J01",
+                    commandId: crypto.randomUUID(),
+                    expectedRevision: view.revision,
+                  });
+                  done(result);
+                }, params.practice)
+              }
+            />
+          ) : (
+            !busy && (
+              <section className="panel">
+                <Link to="/">Retour au hall</Link>
+                {!error && (
+                  <button onClick={() => run(() => session.start())}>
+                    Nouvelle partie
+                  </button>
+                )}
+              </section>
+            )
+          )
         ) : path === "/more" ? (
           <section className="panel">{navigation(4, 7)}</section>
         ) : path === "/settings" ? (

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { duelResult, effectSchema } from "./duel";
 import data from "../data/economy.json";
 import fr from "../data/fr.json";
 const nat = z.int().nonnegative(),
@@ -36,10 +37,7 @@ const character = z.discriminatedUnion("rarity", [
     levels: z
       .array(
         z.strictObject({
-          modifiers: z
-            .array(z.enum(["G01", "G02", "D01"]))
-            .min(1)
-            .refine(unique),
+          modifiers: z.array(effectSchema).min(1).refine(unique),
         }),
       )
       .length(5),
@@ -111,6 +109,27 @@ const owned = z.strictObject({
   passive: z.strictObject({ stored: money, lastAccrualMs: nat }).optional(),
 });
 const list = z.array(id).max(3).refine(unique);
+export const roundSchema = z
+  .strictObject({
+    id: z.string().min(1).max(100),
+    gameId: z.literal("J01"),
+    status: z.literal("settled"),
+    supportIds: list,
+    wager: money.refine((n) => catalog.starterBets.includes(n)),
+    gross: money,
+    net: z.int(),
+    result: duelResult,
+  })
+  .refine(
+    (r) =>
+      money.safeParse(r.wager).success &&
+      money.safeParse(r.gross).success &&
+      /^\d+(\.\d+)?$/.test(r.result.multiplier) &&
+      r.net === r.gross - r.wager &&
+      r.result.attempts.every((a) => a.slot <= r.supportIds.length) &&
+      BigInt(r.gross) === rounded(r.wager, [r.result.multiplier]),
+  );
+export type Round = z.infer<typeof roundSchema>;
 export const saveSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
@@ -122,7 +141,8 @@ export const saveSchema = z
     selectedCommonIds: list.max(catalog.slots),
     selectedOutfits: z.strictObject({}),
     bannerCounters: z.strictObject({}),
-    recentResults: z.array(z.never()).max(0),
+    rngState: z.int().min(0).max(4294967295).optional(),
+    recentResults: z.array(roundSchema).max(20),
     lastCommandIds: z.array(z.string().min(1)).max(100).refine(unique),
     settings: z.strictObject({
       locale: z.literal("fr"),
@@ -135,6 +155,15 @@ export const saveSchema = z
     const find = (k: string) => catalog.characters.find((x) => x.id === k);
     return (
       catalog.starter.every((k) => Object.hasOwn(s.owned, k)) &&
+      unique(s.recentResults.map((r) => r.id)) &&
+      s.recentResults.every(
+        (r) =>
+          s.lastCommandIds.includes(r.id) &&
+          r.supportIds.every(
+            (k) =>
+              s.owned[k] && ["rare", "epic"].includes(find(k)?.rarity ?? ""),
+          ),
+      ) &&
       Object.entries(s.owned).every(([k, v]) => {
         const c = find(k);
         return (
@@ -189,6 +218,9 @@ export function change(balance: number, delta: number) {
   return money.parse(money.parse(balance) + z.int().parse(delta));
 }
 export function payout(wager: number, ...factors: string[]) {
+  return money.parse(Number(rounded(wager, factors)));
+}
+function rounded(wager: number, factors: string[]) {
   let n = BigInt(money.parse(wager)),
     d = 1n;
   for (const f of factors) {
@@ -196,5 +228,5 @@ export function payout(wager: number, ...factors: string[]) {
     n *= BigInt(f.replace(".", ""));
     d *= 10n ** BigInt(f.split(".")[1]?.length ?? 0);
   }
-  return money.parse(Number((2n * n + d) / (2n * d)));
+  return (2n * n + d) / (2n * d);
 }
