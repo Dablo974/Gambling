@@ -288,6 +288,50 @@
         { "modifiers": ["T06"] },
         { "modifiers": ["T06"] }
       ]
+    },
+    {
+      "id": "ambre",
+      "rarity": "common",
+      "levels": [
+        { "income": 10000, "capacity": 20000, "intervalMs": 21600000 },
+        { "income": 12500, "capacity": 25000, "intervalMs": 21600000 },
+        { "income": 15000, "capacity": 30000, "intervalMs": 21600000 },
+        { "income": 17500, "capacity": 35000, "intervalMs": 21600000 },
+        { "income": 20000, "capacity": 40000, "intervalMs": 21600000 }
+      ]
+    },
+    {
+      "id": "celia",
+      "rarity": "common",
+      "levels": [
+        { "income": 10000, "capacity": 20000, "intervalMs": 21600000 },
+        { "income": 12500, "capacity": 25000, "intervalMs": 21600000 },
+        { "income": 15000, "capacity": 30000, "intervalMs": 21600000 },
+        { "income": 17500, "capacity": 35000, "intervalMs": 21600000 },
+        { "income": 20000, "capacity": 40000, "intervalMs": 21600000 }
+      ]
+    },
+    {
+      "id": "rose",
+      "rarity": "common",
+      "levels": [
+        { "income": 10000, "capacity": 20000, "intervalMs": 21600000 },
+        { "income": 12500, "capacity": 25000, "intervalMs": 21600000 },
+        { "income": 15000, "capacity": 30000, "intervalMs": 21600000 },
+        { "income": 17500, "capacity": 35000, "intervalMs": 21600000 },
+        { "income": 20000, "capacity": 40000, "intervalMs": 21600000 }
+      ]
+    },
+    {
+      "id": "jadeite",
+      "rarity": "common",
+      "levels": [
+        { "income": 10000, "capacity": 20000, "intervalMs": 21600000 },
+        { "income": 12500, "capacity": 25000, "intervalMs": 21600000 },
+        { "income": 15000, "capacity": 30000, "intervalMs": 21600000 },
+        { "income": 17500, "capacity": 35000, "intervalMs": 21600000 },
+        { "income": 20000, "capacity": 40000, "intervalMs": 21600000 }
+      ]
     }
   ],
   "banner": {
@@ -318,7 +362,32 @@
       { "id": "estelle", "weight": 1 },
       { "id": "mina", "weight": 1 },
       { "id": "mae", "weight": 1 },
-      { "id": "eve", "weight": 1 }
+      { "id": "eve", "weight": 1 },
+      { "id": "ambre", "weight": 1 },
+      { "id": "celia", "weight": 1 },
+      { "id": "rose", "weight": 1 },
+      { "id": "jadeite", "weight": 1 }
     ]
-  }
+  },
+  "content": [
+    { "id": "dawn", "name": "Aurore", "level": 1, "kind": "outfit" },
+    { "id": "night", "name": "Nuit étoilée", "level": 2, "kind": "outfit" },
+    {
+      "id": "terrace",
+      "name": "Sur la terrasse",
+      "level": 3,
+      "kind": "illustration"
+    },
+    {
+      "id": "wish",
+      "name": "Un souhait",
+      "level": 4,
+      "kind": "dialogue",
+      "lines": [
+        "Tu vois cette étoile juste au-dessus des tours ?",
+        "Je fais toujours un vœu quand elle apparaît. Ce soir, à toi de choisir."
+      ]
+    },
+    { "id": "eclipse", "name": "Éclipse dorée", "level": 5, "kind": "outfit" }
+  ]
 }

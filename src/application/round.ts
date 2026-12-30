@@ -20,6 +20,19 @@ import { games, compatible } from "@/domain/duel";
 import { Random } from "@/domain/random";
 import fr from "@/data/fr.json";
 
+// Keep the receipt of every round still visible in the history.
+export function trackCommand(s: Save, id: string) {
+  const ids = [...s.lastCommandIds, id];
+  if (ids.length > 100) {
+    const retained = new Set(s.recentResults.map((r) => r.id));
+    ids.splice(
+      ids.findIndex((key) => !retained.has(key)),
+      1,
+    );
+  }
+  return ids;
+}
+
 export type StartRound = {
   gameId: Game;
   prediction?: Side;
@@ -116,9 +129,7 @@ function finish(
     rngState: rng.state,
     teams: { ...s.teams, [gameId]: supportIds },
     recentResults: [...s.recentResults, round].slice(-20),
-    lastCommandIds: alreadyPaid
-      ? s.lastCommandIds
-      : [...s.lastCommandIds, id].slice(-100),
+    lastCommandIds: alreadyPaid ? s.lastCommandIds : trackCommand(s, id),
   };
   delete next.pendingRound;
   return { round, next };
@@ -184,7 +195,7 @@ export function settle(
         balance: change(s.balance, -wager),
         rngState: rng.state,
         teams: { ...s.teams, J03: supportIds },
-        lastCommandIds: [...s.lastCommandIds, commandId].slice(-100),
+        lastCommandIds: trackCommand(s, commandId),
       },
     };
   }

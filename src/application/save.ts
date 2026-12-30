@@ -1,9 +1,11 @@
 import { type Clock, type Save, initial, saveSchema } from "@/domain/model";
+import { collection, progress, type Action } from "@/domain/progression";
 import {
   complete,
   publicDeal,
   project,
   settle,
+  trackCommand,
   RoundError,
   type StartRound,
 } from "./round";
@@ -29,6 +31,20 @@ export class Session {
     },
   ) {}
   private trial?: Save["pendingRound"];
+  async transact(action: Action, revision: number, id: string) {
+    const current = await this.repo.load();
+    if (
+      !current ||
+      current.revision !== revision ||
+      current.lastCommandIds.includes(id)
+    )
+      throw new Conflict();
+    const now = this.clock.nowMs();
+    const { s, drops, collected } = progress(current, action, now, this.seed);
+    s.lastCommandIds = trackCommand(s, id);
+    await this.repo.commit(revision, { ...s, updatedAtMs: now });
+    return { drops, collected };
+  }
   async startRound(command: StartRound) {
     const s = await this.repo.load();
     if (!s) throw new RoundError("Créez une partie depuis le hall.");
@@ -80,6 +96,7 @@ export class Session {
     if (!s) return null;
     return {
       revision: s.revision,
+      collection: collection(s, this.clock.nowMs()),
       pending: s.pendingRound ? publicDeal(s.pendingRound) : undefined,
       games: {
         J01: project(s, "J01"),

@@ -60,6 +60,23 @@ export const catalogSchema = z
     starterBets: bets,
     games: z.array(game).length(4).refine(unique),
     characters: z.array(character),
+    content: z
+      .array(
+        z
+          .strictObject({
+            id: z.string().regex(/^[a-z]+$/),
+            name: z.string().min(1),
+            kind: z.enum(["outfit", "illustration", "dialogue"]),
+            level: positive.max(5),
+            lines: z.array(z.string().min(1)).min(1).optional(),
+          })
+          .refine((x) => x.kind !== "dialogue" || !!x.lines),
+      )
+      .refine(
+        (xs) =>
+          unique(xs.map((x) => x.id)) &&
+          xs.some((x) => x.kind === "outfit" && x.level === 1),
+      ),
     upgrades: z
       .array(z.strictObject({ copies: positive, cost: nat }))
       .length(4),
@@ -75,6 +92,7 @@ export const catalogSchema = z
     return (
       unique(ids) &&
       unique(pool) &&
+      c.banner.pool.reduce((n, x) => n + x.weight, 0) <= 2 ** 32 &&
       pool.every((x) => ids.includes(x)) &&
       c.starter.every((x, i) =>
         c.characters.some(
@@ -163,7 +181,7 @@ export const saveSchema = z
     owned: z.record(id, owned),
     teams: z.partialRecord(game, list),
     selectedCommonIds: list.max(catalog.slots),
-    selectedOutfits: z.strictObject({}),
+    selectedOutfits: z.record(id, z.string()),
     bannerCounters: z.strictObject({}),
     rngState: z.int().min(0).max(4294967295).optional(),
     pendingRound: pendingSchema.optional(),
@@ -180,6 +198,14 @@ export const saveSchema = z
     const find = (k: string) => catalog.characters.find((x) => x.id === k);
     return (
       catalog.starter.every((k) => Object.hasOwn(s.owned, k)) &&
+      Object.entries(s.selectedOutfits).every(
+        ([k, v]) =>
+          s.owned[k] &&
+          catalog.content.some(
+            (x) =>
+              x.id === v && x.kind === "outfit" && x.level <= s.owned[k].level,
+          ),
+      ) &&
       (!s.pendingRound ||
         (s.pendingRound.deal.rngState === s.rngState &&
           JSON.stringify(s.pendingRound.supportIds) ===
