@@ -26,7 +26,7 @@ Captures test-results/hall-{360,768,1440,1920}.png. Aucun débordement horizonta
 
 Connexion locale bloquée dans le bac à sable, puis verrou esbuild du premier aperçu résolu en arrêtant ce serveur. Tests réussis hors bac à sable sur le port 4190. ESLint 9 signalé en fin de support, deux annotations Zod ignorées par Rollup. CI Linux configurée mais non exécutée ici. Pas de simulation statistique ni de moteur de partie à ce stade.
 
-## Jalon 1 — Duel de dés prêt pour validation
+## Jalon 1 — Duel de dés validé
 
 - [x] Résolution pure J01 avec RNG injecté, phases ordonnées, neuf effets et trace des tentatives. Paramètres dans src/data/duel.json.
 - [x] Tests sur les 36 couples de dés. Retours bruts moyens de 1,020833… sans support, 1,077777… avec D01 et 1,14 avec D01/G01/G02. Ordre, relance sans récursion, égalité et échec vérifiés.
@@ -38,7 +38,28 @@ Connexion locale bloquée dans le bac à sable, puis verrou esbuild du premier a
 
 La partie normale offre deux supports de départ. Le troisième est testé par fixture. À solde nul, l’entraînement reste disponible en attendant les revenus passifs du jalon 3.
 
-## Suite après validation
+## Jalon 2 — Quatre mini-jeux
 
-- [ ] Fusion dans main puis création de la branche du jalon 2.
-- [ ] Généraliser les phases et ajouter Pile ou face, Carte supérieure avec choix persistant et Triple Dice.
+- [x] Jalon 1 intégré dans main et vérifié sur origin/main au commit b0ac66e. Travail poursuivi sur feature/jalon-2-mini-jeux.
+- [x] Phases, effets transversaux et versements communs dans src/domain/duel.ts. Jeux, règles et 14 effets supplémentaires dans src/domain/tables.ts et src/data/games.json.
+- [x] J02 avec prédiction, J03 avec donne persistée et choix unique, J04 avec paliers liés à Mira et entraînement gratuit. Jeux J05–J08 indiqués comme indisponibles.
+- [x] Contrôle de la vue publique, des identifiants de partie, de la révision, du choix et du tirage sans remise. Les données JSON précédentes sans partie en attente restent acceptées.
+- [x] Interface et journal des quatre jeux dans src/Duel.tsx. Captures dans test-results/ avec préfixes duel, piece, donne, cartes et triple.
+
+| Jeu | Retour moyen sans support | Équipe de référence | Retour moyen avec équipe |
+|---|---:|---|---:|
+| Pile ou face | 1,020000 | C01 / G01 / G02 | 1,145800 |
+| Carte supérieure | 1,023529 | K01 / G01 / G02 | 1,161887 |
+| Triple Dice | 1,019444 | T01 / G01 / G02 | 1,104462 |
+
+Tests déterministes des 132 600 donnes ordonnées et des 216 lancers. Les retours de T01 / T02 / G02 et T02 / T01 / G02 valent respectivement 1,138854 et 1,126069. Le lancer imposé 2, 4, 4 avec les deux activations donne 4, 4, 4 dans le premier ordre et 3, 4, 4 dans le second.
+
+### Contrôles finaux sur Windows
+
+- [x] npm run typecheck et npm run lint sans erreur. npm run build réussi, 128,83 ko de JavaScript gzip. Deux avertissements d’annotation Zod sans impact sur le build.
+- [x] npm test, 23/23. Reprise après export/import, refus des révélations incohérentes et des cartes en double, règlement unique même lors de choix concurrents, entraînement isolé et paliers de Mira.
+- [x] npm run test:e2e, 13/13 sur Edge en 35,9 s. Parcours aux largeurs 360, 768, 1440 et 1920 px, avec rechargement avant le choix de carte. Revue visuelle des plateaux sur mobile, tablette et bureau.
+
+### Limites et suite
+
+Les nouveaux supports et Mira sont testés par fixtures. La partie initiale conserve Iris, Nora et Lune. L’entraînement permet de découvrir Triple Dice avant le déverrouillage de Mira. Le jalon 3 introduira les tirages, les doublons, les améliorations, les revenus passifs et la galerie.

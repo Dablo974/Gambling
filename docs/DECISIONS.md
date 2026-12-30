@@ -14,3 +14,10 @@
 - J01 est automatique. Le tirage et le règlement ont lieu dans la même commande. Le dépôt valide la révision et écrit ensemble solde, équipe, état RNG, 20 derniers résultats et 100 identifiants de commande. Le premier duel initialise le générateur par Web Crypto. Le format v1 accepte toujours les sauvegardes du jalon 0 sans état RNG.
 - Le mode entraînement copie la sélection au premier essai, puis conserve ses propres réglages en mémoire. Chaque simulation reçoit une graine séparée. Aucun gain ni historique de simulation ne rejoint la sauvegarde.
 - Les deux supports de départ sont disponibles normalement. Les autres effets sont couverts via des fixtures du moteur. La composition et la mise sont mémorisées lors du règlement. Le réglage d’animation du plateau est temporaire et respecte aussi la préférence système.
+
+## Jalon 2
+
+- Le moteur partage la résolution ordonnée des phases et le calcul exact du retour. Les capacités permettent notamment D01/D02 sur Triple Dice, T01 sur Duel de dés et D04 sur Carte supérieure. Les nouveaux supports de démonstration sont adultes, avec cinq niveaux provisoirement identiques. La collection initiale reste inchangée.
+- J03 représente chaque carte physique par un entier entre 0 et 51. Une transformation modifie uniquement le rang effectif. K04 prend le rang de l’autre carte physique. K01 et K02 sont résolus avant le choix.
+- La donne avec mise enregistre en une transaction débit, trois cartes, état RNG, effets ordonnés et révélations. Une signature des paramètres de règles bloque une reprise incompatible. Le choix règle la partie une fois sous contrôle de révision. La vue de jeu expose uniquement les indices autorisés. Le JSON de secours contient la donne privée et doit rester local.
+- Les parties d’entraînement utilisent un état éphémère. Le rechargement abandonne un essai sans toucher à la partie sauvegardée. J04 utilise les paliers de Mira si elle est possédée, sinon le premier niveau en entraînement.

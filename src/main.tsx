@@ -22,6 +22,7 @@ import {
   Star,
   Diamond,
   Spade,
+  LockKeyhole,
 } from "lucide-react";
 import { Session, Conflict } from "@/application/save";
 import { indexed, seed } from "@/infrastructure/storage";
@@ -110,8 +111,9 @@ function navigation(start: number, end: number) {
     </NavLink>
   ));
 }
-const titles = ["Automatique", "Prédiction", "Automatique", "Automatique"];
+const titles = ["Automatique", "Prédiction", "Choix", "Automatique"];
 function Games({ all = false }) {
+  const locked = useUI((s) => s.view?.games.J04.locked ?? true);
   return (
     <div className="grid">
       {catalog.games.slice(0, all ? 4 : 3).map((id, i) => (
@@ -139,13 +141,26 @@ function Games({ all = false }) {
             <div>
               <strong>{fr[id]}</strong>
               <small>
-                {titles[i]} · {id === "J01" ? "Jouer" : "À venir"}
+                {titles[i]} ·{" "}
+                {id === "J04" && locked ? "Entraînement" : "Jouer"}
               </small>
             </div>
             <ChevronRight />
           </div>
         </Link>
       ))}
+      {all &&
+        (["J05", "J06", "J07", "J08"] as const).map((id) => (
+          <article className="game upcoming" key={id}>
+            <div className="caption">
+              <div>
+                <strong>{fr[id]}</strong>
+                <small>À venir</small>
+              </div>
+              <LockKeyhole size={18} />
+            </div>
+          </article>
+        ))}
     </div>
   );
 }
@@ -182,6 +197,11 @@ function App() {
           </Link>
         </header>
         <div role="status">{busy ? "Chargement…" : message}</div>
+        {view?.pending && game !== "J03" && (
+          <Link className="resume" to="/games/J03">
+            Reprendre Carte supérieure · Choix en attente <ArrowRight />
+          </Link>
+        )}
         {path === "/" ? (
           <>
             <section className="hero">
@@ -233,20 +253,29 @@ function App() {
           </>
         ) : path === "/games" ? (
           <Games all />
-        ) : game === "J01" ? (
+        ) : game ? (
           view && !error ? (
             <Duel
-              key={view.characters.join("-")}
+              game={game}
+              key={game + view.characters.join("-")}
               view={view}
               busy={busy}
               play={(params, done) =>
                 run(async () => {
-                  const result = await session.startRound({
-                    ...params,
-                    gameId: "J01",
-                    commandId: crypto.randomUUID(),
-                    expectedRevision: view.revision,
-                  });
+                  const result =
+                    params.roundId !== undefined && params.choice !== undefined
+                      ? await session.choose(
+                          params.roundId,
+                          params.choice,
+                          view.revision,
+                          params.practice,
+                        )
+                      : await session.startRound({
+                          ...params,
+                          gameId: game,
+                          commandId: crypto.randomUUID(),
+                          expectedRevision: view.revision,
+                        });
                   done(result);
                 }, params.practice)
               }
@@ -284,7 +313,7 @@ function App() {
             <label>
               Importer un fichier JSON{" "}
               <input
-                disabled={busy || error}
+                disabled={busy || error || !!view?.pending}
                 type="file"
                 accept=".json"
                 onChange={async (e) => {

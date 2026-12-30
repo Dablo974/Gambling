@@ -1,6 +1,8 @@
 ﻿# Astra
 
-Prototype local en français. Dans le hall, choisir **Nouvelle partie**, puis **Duel de dés**. Ajouter Iris et Nora si souhaité, choisir leur ordre, sélectionner une mise et lancer les dés. Le résultat et son journal sont conservés au rechargement. Le mode **Entraînement** reste disponible à solde nul et ne modifie aucune donnée sauvegardée. Les autres jeux sont à venir.
+Prototype local en français. Choisir **Nouvelle partie** pour accéder au Duel de dés, à Pile ou face et à Carte supérieure. Le menu **Jeux** permet aussi de découvrir Triple Dice en entraînement. Mira déverrouillera ses mises virtuelles quand les tirages seront disponibles.
+
+La mise de Carte supérieure est débitée à la donne. Après un rechargement, **Reprendre Carte supérieure** permet de choisir une carte sans nouveau tirage. Terminer ce choix avant de lancer une autre partie avec des pièces ou de remplacer la sauvegarde. Le mode **Entraînement** reste disponible à solde nul et ne modifie aucune donnée sauvegardée.
 
 ## Démarrage Windows et Linux
 

@@ -1,3 +1,6 @@
+import { cardName, type Side } from "./domain/tables";
+import type { Open, Game } from "./application/round";
+import { J04 as tripleRules } from "./data/games.json";
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUp, ArrowDown, X, Plus, Dices } from "lucide-react";
@@ -17,6 +20,20 @@ function trace(value: string) {
   return decimal(value);
 }
 const effects: Record<DuelEffect, string> = {
+  C01: "Seconde chance · 10 % de relancer une erreur.",
+  C02: "Spécialiste pile · +0,10 si pile gagnant.",
+  C03: "Spécialiste face · +0,10 si face gagnante.",
+  C04: "Bascule · 8 % de retourner une erreur.",
+  K01: "Clairvoyance · 20 % de révéler les deux rangs.",
+  K02: "Indice · Première carte ≤ 7 ou ≥ 8.",
+  K03: "Correction · 25 % de gagner 2 rangs si le rang vaut 5 ou moins.",
+  K04: "Seconde carte · 10 % de remplacer une carte perdante.",
+  T01: "Ajustement · 25 % de relever le minimum de 1 si ≤ 2.",
+  T02: "Compléter · 20 % de convertir une paire en triple si l’écart vaut 1.",
+  T03: "Suite · +2 points.",
+  T04: "Triple · +3 points.",
+  T05: "Parité · +2 si tous pairs.",
+  T06: "Valeurs élevées · +1 par six.",
   G01: "Filet · Récupère " + r.G01.refund / 100 + " % de la perte.",
   G02: "Prime · Ajoute " + r.G02.bonus / 100 + " % du bénéfice.",
   G03:
@@ -34,7 +51,7 @@ const effects: Record<DuelEffect, string> = {
     decimal(r.G05.extra / 10000) +
     " au multiplicateur dès " +
     r.G05.changes +
-    " modifications de dés.",
+    " modifications matérielles.",
   D01:
     "Petit coup de pouce · Votre " +
     r.D01.when +
@@ -85,26 +102,49 @@ function Die({ name, value }: { name: string; value?: number }) {
     </div>
   );
 }
-type Options = Pick<StartRound, "practice" | "supportIds" | "wager">;
+type Options = { prediction?: Side; choice?: number; roundId?: string } & Pick<
+  StartRound,
+  "practice" | "supportIds" | "wager"
+>;
 type Props = {
+  game: Game;
   view: NonNullable<Awaited<ReturnType<Session["read"]>>>;
   busy: boolean;
-  play: (params: Options, done: (round: Round) => void) => Promise<void>;
+  play: (params: Options, done: (round: Round | Open) => void) => Promise<void>;
 };
-export function Duel({ view: { duel: d }, busy, play }: Props) {
+export function Duel({ view, game, busy, play }: Props) {
+  const d = view.games[game];
+  const normalPrediction = useState<Side>(
+    d.last?.gameId === "J02" ? d.last.result.prediction : "pile",
+  );
+  const [training, setTraining] = useState<Open>();
+  const [practice, setPractice] = useState(d.locked);
+  const trialPrediction = useState<Side>("pile");
+  const [prediction, setPrediction] = practice
+    ? trialPrediction
+    : normalPrediction;
+  const pending =
+    game === "J03" ? (practice ? training : view.pending) : undefined;
+  const blocked = !!pending || (!practice && !!view.pending);
+  const first =
+    pending?.wager ??
+    d.bets.find((b) => b.wager === d.last?.wager)?.wager ??
+    d.bets[0].wager;
   const normalTeam = useState(d.team);
-  const normalWager = useState(d.last?.wager ?? d.bets[0].wager);
+  const normalWager = useState(first);
   const trialTeam = useState(d.team);
   const trialWager = useState(d.bets[0].wager);
-  const [practice, setPractice] = useState(false);
-  const [team, setTeam] = practice ? trialTeam : normalTeam;
-  const [wager, setWager] = practice ? trialWager : normalWager;
+
+  const [selection, setTeam] = practice ? trialTeam : normalTeam;
+  const [amount, setWager] = practice ? trialWager : normalWager;
+  const team = pending?.supportIds ?? selection;
+  const wager = pending?.wager ?? amount;
   const [trial, setTrial] = useState<Round>();
   const [motion, setMotion] = useState(!d.reduced);
   const [animated, setAnimated] = useState("");
   const [locked, setLocked] = useState(false);
   const guard = useRef(false);
-  const round = practice ? trial : d.last;
+  const round = pending ? undefined : practice ? trial : d.last;
   const result = round?.result;
   const affordable = d.bets.some((b) => b.wager === wager && b.available);
   const member = (id: string) => d.supports.find((m) => m.id === id);
@@ -113,16 +153,32 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
     [next[i], next[j]] = [next[j], next[i]];
     setTeam(next);
   }
-  async function launch() {
+  async function launch(choice?: number) {
     if (guard.current || busy) return;
     guard.current = true;
     setLocked(true);
     try {
-      await play({ practice, wager, supportIds: team }, (res) => {
-        if (practice) setTrial(res);
-        setAnimated(res.id);
-        window.scrollTo(0, 0);
-      });
+      await play(
+        {
+          practice,
+          wager,
+          supportIds: team,
+          prediction: game === "J02" ? prediction : undefined,
+          choice,
+          roundId: pending?.id,
+        },
+        (res) => {
+          if (res.status === "awaitingChoice") {
+            if (practice) setTraining(res);
+            window.scrollTo(0, 0);
+            return;
+          }
+          if (practice) setTraining(undefined);
+          if (practice) setTrial(res);
+          setAnimated(res.id);
+          window.scrollTo(0, 0);
+        },
+      );
     } finally {
       setTimeout(() => {
         guard.current = false;
@@ -131,13 +187,16 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
     }
   }
   return (
-    <div className="duel">
+    <div className={"duel " + game}>
       <section className="tabletop">
+        {d.locked && (
+          <p>Partie verrouillée · Obtenez Mira pour jouer avec vos pièces.</p>
+        )}
         <div className="modes">
           {["Partie", "Entraînement"].map((label, i) => (
             <button
               key={label}
-              disabled={busy || locked}
+              disabled={busy || locked || !!pending || (d.locked && i === 0)}
               aria-pressed={practice === Boolean(i)}
               onClick={() => {
                 if (i === 1 && !practice && !trial) {
@@ -158,16 +217,113 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
             "arena " + (motion && round?.id === animated ? "rolling" : "")
           }
         >
-          <Die name="Vous" value={result?.player} />
-          <b>VS</b>
-          <Die name="Hôte" value={result?.host} />
+          {game === "J01" ? (
+            <>
+              <Die
+                name="Vous"
+                value={
+                  round?.gameId === "J01" ? round.result.player : undefined
+                }
+              />
+              <b>VS</b>
+              <Die
+                name="Hôte"
+                value={round?.gameId === "J01" ? round.result.host : undefined}
+              />
+            </>
+          ) : game === "J02" ? (
+            <div className="medal">
+              {round?.gameId === "J02" ? round.result.final : "✦"}
+            </div>
+          ) : game === "J04" ? (
+            [0, 1, 2].map((i) => (
+              <Die
+                key={i}
+                name={"Dé " + (i + 1)}
+                value={
+                  round?.gameId === "J04" ? round.result.dice[i] : undefined
+                }
+              />
+            ))
+          ) : (
+            <div className="hand">
+              <div>
+                Hôte
+                <span className="playing">
+                  {pending?.host ??
+                    (round?.gameId === "J03"
+                      ? cardName(round.result.cards[0])
+                      : "♠")}
+                </span>
+              </div>
+              {[0, 1].map((i) => (
+                <div key={i}>
+                  Carte {i + 1}
+                  {pending ? (
+                    <button
+                      aria-label={"Choisir la carte " + (i + 1)}
+                      disabled={busy || locked}
+                      className="playing back"
+                      onClick={() => launch(i)}
+                    >
+                      {pending.options[i]}
+                    </button>
+                  ) : (
+                    <span
+                      className={
+                        "playing " +
+                        (round?.gameId === "J03" && round.result.selected === i
+                          ? "picked"
+                          : "")
+                      }
+                    >
+                      {round?.gameId === "J03"
+                        ? cardName(round.result.cards[i + 1])
+                        : "✦"}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="verdict" aria-live="polite">
-          {round && result ? (
+          {pending ? (
+            <>
+              <h3>Choisissez une carte</h3>
+              <p>
+                Mise {coins(pending.wager)} ·{" "}
+                {practice ? "Simulation" : "Déjà débitée"}
+              </p>
+            </>
+          ) : round && result ? (
             <>
               <h3>
                 {labels[result.outcome]} · ×{decimal(result.multiplier)}
               </h3>
+              {round.gameId === "J02" && (
+                <p>Prédiction · {round.result.prediction}</p>
+              )}
+              {round.gameId === "J03" && (
+                <p>
+                  Carte {round.result.choice + 1} choisie · Rang final{" "}
+                  {round.result.effective}
+                </p>
+              )}
+              {round.gameId === "J04" && (
+                <p>
+                  Score {round.result.score} ·{" "}
+                  {
+                    {
+                      none: "Sans combinaison",
+                      pair: "Paire",
+                      straight: "Suite",
+                      triple: "Triple",
+                    }[round.result.category]
+                  }{" "}
+                  +{round.result.bonus} · Supports +{round.result.extra}
+                </p>
+              )}
               <div className="ledger">
                 {[
                   ["Mise", coins(round.wager)],
@@ -183,8 +339,26 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
             </>
           ) : (
             <>
-              <h3>Le plus grand dé gagne</h3>
-              <p>En cas d’égalité, la mise est rendue.</p>
+              <h3>
+                {
+                  {
+                    J01: "Le plus grand dé gagne",
+                    J02: "Prédisez le côté gagnant",
+                    J03: "Battez la carte de l’hôte",
+                    J04: "Cumulez les points",
+                  }[game]
+                }
+              </h3>
+              <p>
+                {
+                  {
+                    J01: "En cas d’égalité, la mise est rendue.",
+                    J02: "Un bon pronostic rapporte ×2,04.",
+                    J03: "Deux cartes au choix après la donne.",
+                    J04: "Paire +3 · Suite +5 · Triple +12",
+                  }[game]
+                }
+              </p>
             </>
           )}
           {practice && (
@@ -194,7 +368,23 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
           )}
         </div>
       </section>
-      <fieldset disabled={busy || locked} className="controls">
+      <fieldset disabled={busy || locked || blocked} className="controls">
+        {game === "J02" && (
+          <>
+            <h3>Prédiction</h3>
+            <div className="bets">
+              {(["pile", "face"] as const).map((x) => (
+                <button
+                  key={x}
+                  aria-pressed={x === prediction}
+                  onClick={() => setPrediction(x)}
+                >
+                  {x === "pile" ? "Pile" : "Face"}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <h3>Supports · {team.length}/3</h3>
         <small>Facultatifs, dans l’ordre de chaque phase.</small>
         {team.map((id, i) => (
@@ -238,6 +428,8 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
             <small>
               {m.name} · Niv. {m.level} ·{" "}
               {m.effects.map((id) => effects[id]).join(" ")}
+              {m.inactive.length > 0 &&
+                " · Inactifs : " + m.inactive.join(", ")}
             </small>
           </div>
         ))}
@@ -254,7 +446,7 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
             </button>
           ))}
         </div>
-        {!practice && !affordable && (
+        {!blocked && !practice && !affordable && (
           <p>
             Solde insuffisant. Choisissez une mise disponible ou passez en
             entraînement.
@@ -263,19 +455,35 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
         <button
           className="launch"
           disabled={!practice && !affordable}
-          onClick={launch}
+          onClick={() => launch()}
         >
           <Dices />
-          {round ? "Rejouer" : "Lancer les dés"}
+          {pending
+            ? "Choix en attente"
+            : round
+              ? "Rejouer"
+              : game === "J02"
+                ? "Lancer la pièce"
+                : game === "J03"
+                  ? "Distribuer"
+                  : "Lancer les dés"}
         </button>
       </fieldset>
       <section className="notes">
         {round && result && (
           <details open>
-            <summary>Journal du dernier duel</summary>
+            <summary>Journal de la partie</summary>
             <p>
-              Premier lancer · Vous {result.initial.player} / Hôte{" "}
-              {result.initial.host}
+              {round.gameId === "J01"
+                ? "Premier lancer · Vous " +
+                  round.result.initial.player +
+                  " / Hôte " +
+                  round.result.initial.host
+                : round.gameId === "J02"
+                  ? "Premier lancer · " + round.result.initial
+                  : round.gameId === "J04"
+                    ? "Premier lancer · " + round.result.initial.join(" / ")
+                    : "Donne · " + round.result.cards.map(cardName).join(" / ")}
             </p>
             {result.attempts.length === 0
               ? "Sans support"
@@ -286,6 +494,8 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
                     <small>
                       {
                         {
+                          reveal: "Révélation",
+                          score: "Score",
                           reroll: "Relance",
                           transform: "Transformation",
                           evaluation: "Évaluation",
@@ -308,15 +518,44 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
         )}
         <details>
           <summary>Règles et probabilités</summary>
+          {game === "J02" ? (
+            <p>
+              Pièce équilibrée. Sans support, 1 chance sur 2 de recevoir ×2,04,
+              sinon ×0.
+            </p>
+          ) : game === "J03" ? (
+            <p>
+              52 cartes sans remise. As haut (14), valet 11, dame 12, roi 13.
+              Sans support, victoire 24/51 (×2,05), égalité 3/51 (×1), défaite
+              24/51 (×0). La carte retenue est encadrée en or.
+            </p>
+          ) : game === "J04" ? (
+            <>
+              <p>
+                Somme des trois dés + un seul bonus de combinaison + supports.
+                Une suite comporte trois valeurs consécutives. Sur 216 lancers
+                sans support :
+              </p>
+              {tripleRules.tiers.map(([min, v], i) => (
+                <p key={min}>
+                  {min}{" "}
+                  {i < 4 ? "à " + (tripleRules.tiers[i + 1][0] - 1) : "et plus"}{" "}
+                  · ×{decimal(v / 10000)} · {[69, 93, 35, 16, 3][i]}/216
+                </p>
+              ))}
+            </>
+          ) : (
+            <p>
+              Deux dés indépendants à six faces. Sans support, sur 36 issues
+              équiprobables, 15 victoires (×{decimal(r.payoutBps.win / 10000)}),
+              6 égalités (×1) et 15 défaites (×0). Le retour inclut la mise.
+              Arrondi au centime après tous les effets.
+            </p>
+          )}
           <p>
-            Deux dés indépendants à six faces. Sans support, sur 36 issues
-            équiprobables, 15 victoires (×{decimal(r.payoutBps.win / 10000)}), 6
-            égalités (×1) et 15 défaites (×0). Le retour inclut la mise. Arrondi
-            au centime après tous les effets.
-          </p>
-          <p>
-            Relance, transformation, évaluation puis versement. Chaque effet est
-            tenté une seule fois dans sa phase, dans l’ordre de l’équipe.
+            Révélation, relance, transformation, évaluation, score puis
+            versement. Chaque effet est tenté une seule fois dans sa phase, dans
+            l’ordre de l’équipe.
           </p>
         </details>
         <label>
@@ -325,7 +564,7 @@ export function Duel({ view: { duel: d }, busy, play }: Props) {
             checked={motion}
             onChange={(e) => setMotion(e.target.checked)}
           />{" "}
-          Animation des dés
+          Animations
         </label>
         <Link to="/">Retour au hall</Link>
       </section>

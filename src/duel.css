@@ -224,3 +224,99 @@
     gap: 7%;
   }
 }
+.resume {
+  display: flex;
+  padding: 12px 20px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.J02 .tabletop {
+  background: radial-gradient(ellipse at 50% 40%, #934744, #331c35 70%);
+}
+.J03 .tabletop {
+  background: radial-gradient(ellipse at 50% 40%, #196162, #102a3c 75%);
+}
+.J04 .tabletop {
+  background: radial-gradient(ellipse at 50% 40%, #644ab4, #201635 75%);
+}
+.medal {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 138px;
+  aspect-ratio: 1;
+  border: 8px solid #ffdc83;
+  border-radius: 50%;
+  box-shadow:
+    0 6px #b36523,
+    0 16px 30px #24132288,
+    inset 0 0 0 3px #ab6019;
+  color: #693216;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font: bold 24px Georgia;
+  background: linear-gradient(130deg, #d98c2f, #ffe4a0, #f6ae33);
+}
+.hand {
+  display: flex;
+  gap: clamp(8px, 2vw, 24px);
+  z-index: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hand .playing,
+.duel .hand button.playing {
+  display: grid;
+  place-items: center;
+  margin-top: 10px;
+  width: clamp(66px, 8vw, 104px);
+  aspect-ratio: 0.72;
+  padding: 0;
+  border-radius: 10px;
+  background: ivory;
+  color: #15304a;
+  font: bold clamp(22px, 2vw, 32px) Georgia;
+  box-shadow: 0 8px 14px #11193166;
+}
+.duel .hand button.back {
+  background: repeating-linear-gradient(45deg, #55407d 0 5px, #624c91 5px 8px);
+  border: 4px solid ivory;
+  color: ivory;
+  outline: 1px solid #e8c98d;
+  outline-offset: -10px;
+}
+.duel .hand button.back:hover,
+.hand .picked,
+.duel .hand button.back:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+}
+.J04 .arena {
+  gap: 5%;
+}
+.J02 .bets {
+  margin: 12px 0 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolling .medal {
+    animation: flip 0.5s ease-out;
+  }
+  .rolling .playing {
+    animation: flip 0.3s ease-out;
+  }
+}
+@keyframes flip {
+  from {
+    transform: rotateY(270deg);
+  }
+}
+@media (max-width: 380px) {
+  .J04 .cube {
+    width: 56px;
+  }
+  .J04 .seat {
+    font-size: 13px;
+  }
+}

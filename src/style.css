@@ -177,8 +177,18 @@ h3 {
 .game {
   display: block;
 }
-.game:hover {
+a.game:hover {
   border-color: var(--gold);
+}
+.game.upcoming {
+  display: grid;
+  align-items: center;
+  background: #19172a;
+  color: #bdb9d3;
+  min-height: 100px;
+}
+.upcoming .caption svg {
+  display: block;
 }
 .art {
   height: 154px;
